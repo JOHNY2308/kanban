@@ -226,6 +226,8 @@ main { flex: 1 1 auto; overflow-y: auto; padding: 10px 12px calc(90px + var(--sa
 .toast.show { opacity: 1; transform: none; pointer-events: auto; }
 .toast.err { background: var(--danger); }
 .toast span { flex: 1; }
+#title { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#title .caret { font-size: 12px; font-weight: 600; opacity: .6; margin-left: 2px; }
 .toast button { border: none; background: rgba(255,255,255,.18); color: #fff; font-weight: 700; border-radius: 8px; padding: 7px 12px; }
 
 /* ---------- Обложки и значки на карточке ---------- */
@@ -785,11 +787,114 @@ const XLSX = (() => {
     syncPeople();
     try { localStorage.setItem(KEY, JSON.stringify(S)); }
     catch (e) { toast("Не удалось сохранить: память телефона переполнена", true); }
+    saveIndex();
   }
   function syncPeople() {
     const known = new Set(S.people.map(norm));
     S.tasks.forEach((t) => { const a = (t.assignee || "").trim(); if (a && !known.has(norm(a))) { S.people.push(a); known.add(norm(a)); } });
   }
+
+  // ================= Несколько досок =================
+  // Открытая доска лежит в KEY (как раньше), остальные — каждая в своём ключе.
+  const IDX = "kanban-mobile-boards";
+  const BKEY = (id) => "kanban-mobile-b-" + id;
+  const APP_FIELDS = ["user", "theme", "prefs", "welcomed"];   // общие для всех досок
+  let IX = loadIndex();
+  saveIndex();
+  function loadIndex() {
+    let ix = null;
+    try { ix = JSON.parse(localStorage.getItem(IDX) || "null"); } catch (e) { ix = null; }
+    if (!S.boardId) S.boardId = (ix && ix.current) || "b1";
+    if (!ix || !Array.isArray(ix.boards)) ix = { boards: [] };
+    // доски, чьих данных нет, убираем; открытую — добавляем, если её нет в списке
+    ix.boards = ix.boards.filter((b) => b && b.id && (b.id === S.boardId || localStorage.getItem(BKEY(b.id)) !== null));
+    if (!ix.boards.some((b) => b.id === S.boardId)) ix.boards.unshift({ id: S.boardId, title: S.title || "Канбан" });
+    ix.current = S.boardId;
+    return ix;
+  }
+  function saveIndex() {
+    if (!IX) return;
+    const b = IX.boards.find((x) => x.id === S.boardId);
+    if (b) { b.title = S.title || "Канбан"; b.count = S.tasks.filter((t) => !t.archived).length; }
+    IX.current = S.boardId;
+    try { localStorage.setItem(IDX, JSON.stringify(IX)); } catch (e) { /* ignore */ }
+  }
+  function readBoard(id) {
+    if (id === S.boardId) return S;
+    try { const raw = localStorage.getItem(BKEY(id)); return raw ? fixState(JSON.parse(raw)) : null; } catch (e) { return null; }
+  }
+  function resetBoardUi() {
+    undoStack.length = 0;
+    if (bulk) exitBulk(true);
+    Object.assign(F, { q: "", mine: false, overdue: false, tag: "", assignee: "" });
+    $("#search").value = ""; $("#search-row").hidden = true;
+    curCol = null; calDay = null;
+  }
+  function switchBoard(id, quiet) {
+    if (id === S.boardId) return true;
+    const next = readBoard(id);
+    if (!next) { toast("Данные доски не найдены", true); return false; }
+    try { localStorage.setItem(BKEY(S.boardId), JSON.stringify(S)); }   // сначала сохраняем текущую
+    catch (e) { toast("Не удалось переключить: память телефона переполнена", true); return false; }
+    APP_FIELDS.forEach((k) => { next[k] = S[k]; });
+    next.boardId = id;
+    S = next;
+    save();
+    localStorage.removeItem(BKEY(id));
+    resetBoardUi();
+    render();
+    if (!quiet) toast("Доска «" + (S.title || "Канбан") + "»");
+    return true;
+  }
+  function createBoard(title) {
+    const id = "b" + uid().slice(0, 10);
+    const st = defaultState();
+    st.title = title || "Новая доска"; st.boardId = id;
+    try { localStorage.setItem(BKEY(id), JSON.stringify(st)); }
+    catch (e) { toast("Память телефона переполнена", true); return false; }
+    IX.boards.push({ id, title: st.title, count: 0 });
+    return switchBoard(id, true);
+  }
+  async function deleteBoard(id) {
+    if (IX.boards.length < 2) { toast("Это единственная доска", true); return; }
+    const b = IX.boards.find((x) => x.id === id);
+    const st = readBoard(id);
+    const n = st ? st.tasks.length : 0;
+    const ok = await confirmBox(`Удалить доску «${b.title}»?`,
+      `С телефона удалятся ${n} ${plural(n, "задача", "задачи", "задач")} этой доски — отменить будет нельзя. Перед этим можно сделать «Полную копию (JSON)».`, "Удалить доску");
+    if (!ok) return;
+    if (id === S.boardId && !switchBoard(IX.boards.find((x) => x.id !== id).id, true)) return;
+    localStorage.removeItem(BKEY(id));
+    IX.boards = IX.boards.filter((x) => x.id !== id);
+    saveIndex(); render();
+    toast(`Доска «${b.title}» удалена`);
+  }
+  async function newBoardDialog() {
+    const v = ((await prompt("Название новой доски", "", "Например, Ремонт офиса")) || "").trim();
+    if (!v) return;
+    if (createBoard(v.slice(0, 80))) toast(`Доска «${S.title}» создана`);
+  }
+  function openBoards() {
+    saveIndex();
+    const items = IX.boards.map((b) => ({
+      icon: "▦", check: b.id === S.boardId,
+      label: b.title + (typeof b.count === "number" ? ` · ${b.count}` : ""),
+      fn: () => switchBoard(b.id),
+    }));
+    items.push({ sep: true });
+    items.push({ icon: "+", label: "Новая доска…", fn: newBoardDialog });
+    items.push({ icon: "📥", label: "Загрузить файл с ПК…", fn: () => $("#file").click() });
+    items.push({ icon: "✎", label: "Переименовать «" + (S.title || "Канбан") + "»…", fn: async () => {
+      const v = ((await prompt("Название доски", S.title || "Канбан")) || "").trim();
+      if (v) change(null, () => { S.title = v.slice(0, 80); });
+    } });
+    if (IX.boards.length > 1) items.push({ icon: "🗑", label: "Удалить «" + (S.title || "Канбан") + "»", danger: true, fn: () => deleteBoard(S.boardId) });
+    sheet("Доски", items, "Число — задачи на доске. У каждой доски свои колонки и задачи");
+  }
+  const safeName = (s) => String(s || "kanban").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 40) || "kanban";
+  // «Отдел-2026-11-26.xlsx» → «Отдел»
+  const nameFromFile = (n) => String(n || "").replace(/\.(xlsx|xlsm|json)$/i, "").replace(/[-_ ]*\d{4}-\d{2}-\d{2}.*$/, "")
+    .replace(/^kanban(-телефон)?$/i, "").replace(/[-_]+/g, " ").trim();
 
   // Отмена: стопка из последних UNDO_MAX снимков состояния
   const undoStack = [];
@@ -920,6 +1025,7 @@ const XLSX = (() => {
   function render() {
     applyLook();
     $("#title").textContent = S.title || "Канбан";
+    $("#title").appendChild(el("span", "caret", IX.boards.length > 1 ? ` ${IX.boards.length} ▾` : " ▾"));
     $$("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
     const od = active().filter(overdue).length;
     $("#overdue-badge").hidden = !od;
@@ -1300,6 +1406,7 @@ const XLSX = (() => {
     const row = (box, label, value, fn) => { const b = el("button", "row-btn"); b.append(el("span", null, label), el("span", "v", value)); b.addEventListener("click", fn); box.appendChild(b); };
     const setPref = (k, v) => { change(null, () => { P()[k] = v; }); };
     row(st, "Ваше имя", S.user || "не указано", askName);
+    row(st, "Доски", `${IX.boards.length}`, openBoards);
     row(st, "Название доски", S.title || "Канбан", async () => {
       const v = await prompt("Название доски", S.title || "Канбан");
       if (v) change(null, () => { S.title = v; });
@@ -2039,13 +2146,14 @@ const XLSX = (() => {
     summary.push(["В архиве", S.tasks.filter((t) => t.archived).length]);
     summary.push([]);
     summary.push(["Выгружено", new Date().toLocaleString("ru-RU") + " с телефона" + (S.user ? " (" + S.user + ")" : "")]);
+    summary.push(["Доска", S.title || "Канбан"]);
     try {
       const blob = await XLSX.write([
         { name: "Задачи", header: true, rows, widths: [18, 40, 45, 20, 12, 12, 22, 35, 35, 45, 9, 17, 17, 16, 38], hidden: [14] },
         { name: "Сводка", rows: summary, widths: [30, 12] },
       ]);
       const d = new Date();
-      const name = `kanban-телефон-${isoDate(d)}-${pad(d.getHours())}${pad(d.getMinutes())}.xlsx`;
+      const name = `${safeName(S.title)}-${isoDate(d)}-${pad(d.getHours())}${pad(d.getMinutes())}.xlsx`;
       await deliver(blob, name);
       S.lastExport = new Date().toISOString();
       save();
@@ -2093,7 +2201,7 @@ const XLSX = (() => {
     const blob = new Blob([JSON.stringify(boardJson(), null, 1)], { type: "application/json" });
     const d = new Date();
     try {
-      await deliver(blob, `kanban-телефон-${isoDate(d)}-${pad(d.getHours())}${pad(d.getMinutes())}.json`);
+      await deliver(blob, `${safeName(S.title)}-${isoDate(d)}-${pad(d.getHours())}${pad(d.getMinutes())}.json`);
       S.lastExport = new Date().toISOString(); save(); render();
     } catch (e) { toast("Не удалось сохранить файл: " + e.message, true); }
   }
@@ -2214,7 +2322,8 @@ const XLSX = (() => {
     if (sum) for (const r of sum.slice(1)) { const n = String(r[0] || "").trim(); if (!n || n === "В архиве") break; if (!fileCols.some((x) => same(x, n))) fileCols.push(n); }
     parsed.forEach((p) => { if (p.column && !fileCols.some((x) => same(x, p.column))) fileCols.push(p.column); });
     if (!parsed.length && !fileCols.length) throw new Error("В файле нет задач");
-    return { parsed, fields, fileCols };
+    const tr = sum ? sum.find((r) => r && String(r[0] || "").trim() === "Доска") : null;   // название доски из нашей выгрузки
+    return { parsed, fields, fileCols, title: tr ? String(tr[1] || "").trim().slice(0, 80) : "" };
   }
 
   function reconcile(parsed) {
@@ -2328,60 +2437,119 @@ const XLSX = (() => {
     let data;
     try { data = await readImportFile(file); }
     catch (e) { toast(e.message || "Не удалось прочитать файл", true); return; }
-    const { plan, missing } = reconcile(data.parsed);
-    const fresh = plan.filter((x) => !x.t);
-    const changed = plan.filter((x) => x.t && x.diffs.length);
-    const sameItems = plan.filter((x) => x.t && !x.diffs.length);
-    const newCols = data.fileCols.filter((n) => !S.columns.some((c) => same(c.title, n)));
+    saveIndex();
+    const fileTitle = (data.title || nameFromFile(file.name) || "Новая доска").slice(0, 80);
+    // Куда по умолчанию: доска с тем же названием → пустая открытая → новая (если у файла есть имя доски) → открытая
+    const guess = data.title || nameFromFile(file.name);
+    const byTitle = guess ? IX.boards.find((b) => same(b.title, guess)) : null;
+    let target = byTitle ? byTitle.id : !S.tasks.length ? S.boardId : guess ? "new" : S.boardId;
+    let newName = fileTitle;
 
     const scr = el("div", "screen");
     const head = el("div", "screen-head");
     const back = el("button", "icon-btn", "✕");
     head.append(back, el("h2", null, "Импорт: сверка"));
     const body = el("div", "screen-body");
-    body.appendChild(el("p", "info", `«${file.name}»: ${data.parsed.length} задач в файле, на телефоне сейчас ${S.tasks.length}.`));
-    const sec = (title, items, cls, fmt) => {
-      const d = el("details", "imp-sec " + cls);
-      if (items.length && items.length <= 10) d.open = true;
-      const s = el("summary"); s.append(el("span", "cnt", String(items.length)), el("span", null, title)); d.appendChild(s);
-      if (items.length) { const ul = el("ul"); items.slice(0, 200).forEach((x) => ul.appendChild(fmt(x))); d.appendChild(ul); }
-      body.appendChild(d);
-    };
-    sec("новых", fresh, "new", (x) => el("li", null, x.p.title));
-    sec("изменились", changed, "chg", (x) => { const li = el("li"); li.append(el("span", null, x.p.title + " "), el("span", "imp-diff", x.diffs.join(", "))); return li; });
-    sec("без изменений", sameItems, "same", (x) => el("li", null, x.p.title));
-    sec("есть на телефоне, но нет в файле", missing, "miss", (t) => el("li", null, t.title));
-    if (newCols.length) body.appendChild(el("p", "info", "Новые колонки: " + newCols.join(", ")));
-    if (data.kind === "json") {
-      const newTpl = (data.templates || []).filter((tp) => !S.templates.some((x) => same(x.name, tp.name)));
-      body.appendChild(el("p", "info", "Файл JSON: переносятся комментарии, зависимости, повторы и обложки." +
-        (data.templates.length ? ` Шаблонов в файле: ${data.templates.length}` + (newTpl.length ? `, новых ${newTpl.length}.` : ".") : "")));
-    }
 
-    const modes = [
-      ["update", "Добавить новые и обновить изменённые", `+${fresh.length}, обновится ${changed.length}. Ничего не удаляется.`],
-      ["add", "Только добавить новые", `+${fresh.length}. Существующие задачи не меняются.`],
-      ["replace", "Заменить всё", `Все ${S.tasks.length} задач телефона заменятся ${data.parsed.length} из файла, колонки — как в файле` +
-        (data.kind === "json" ? ", шаблоны и название доски тоже" : "") + ". Удобно в первый раз."],
-    ];
-    const box = el("div"); box.style.marginTop = "14px";
-    modes.forEach(([v, label, hint], i) => {
-      const l = el("label", "imp-mode" + (v === "replace" ? " danger" : ""));
-      const r = el("input"); r.type = "radio"; r.name = "imode"; r.value = v; r.checked = S.tasks.length ? i === 0 : v === "replace";
-      const sp = el("span"); sp.append(el("strong", null, label), el("small", null, hint));
-      l.append(r, sp);
-      box.appendChild(l);
-    });
-    body.appendChild(box);
-    const go = el("button", "big-btn primary", "Импортировать");
-    body.appendChild(go);
-    body.appendChild(el("p", "info", "Сразу после импорта его можно отменить кнопкой «Отменить» или ↶ вверху."));
-    go.addEventListener("click", () => {
-      const mode = ($('input[name="imode"]:checked', body) || {}).value || "update";
-      closeTop();
-      applyImport(data, mode, file.name);
-      setView("board");
-    });
+    const draw = () => {
+      body.innerHTML = "";
+      const wf = el("div", "f");
+      wf.appendChild(el("label", null, "Куда загрузить"));
+      const sel = el("select");
+      IX.boards.forEach((b) => sel.appendChild(new Option("▦ " + b.title + (b.id === S.boardId ? " (открыта)" : ""), b.id)));
+      sel.appendChild(new Option("＋ Новая доска", "new"));
+      sel.value = target;
+      sel.addEventListener("change", () => { target = sel.value; draw(); });
+      wf.appendChild(sel);
+      if (target === "new") {
+        const ni = el("input", "inp"); ni.value = newName; ni.placeholder = "Название новой доски"; ni.style.marginTop = "8px";
+        ni.addEventListener("input", () => { newName = ni.value; });
+        wf.appendChild(ni);
+      }
+      body.appendChild(wf);
+
+      // Сверка — с выбранной доской
+      const st = target === "new" ? null : readBoard(target);
+      let plan, missing, newCols, curCount, tplNew;
+      if (st) {
+        const keep = S;
+        S = st;
+        try {
+          ({ plan, missing } = reconcile(data.parsed));
+          newCols = data.fileCols.filter((n) => !S.columns.some((c) => same(c.title, n)));
+          curCount = S.tasks.length;
+          tplNew = (data.templates || []).filter((tp) => !S.templates.some((x) => same(x.name, tp.name))).length;
+        } finally { S = keep; }
+      } else {
+        plan = data.parsed.map((p) => ({ p, t: null, diffs: [] })); missing = []; newCols = []; curCount = 0;
+        tplNew = (data.templates || []).length;
+      }
+      const fresh = plan.filter((x) => !x.t);
+      const changed = plan.filter((x) => x.t && x.diffs.length);
+      const sameItems = plan.filter((x) => x.t && !x.diffs.length);
+
+      body.appendChild(el("p", "info", `«${file.name}»: ${data.parsed.length} задач в файле` + (st ? `, на доске сейчас ${curCount}.` : ".")));
+      const sec = (title, items, cls, fmt) => {
+        const d = el("details", "imp-sec " + cls);
+        if (items.length && items.length <= 10) d.open = true;
+        const s = el("summary"); s.append(el("span", "cnt", String(items.length)), el("span", null, title)); d.appendChild(s);
+        if (items.length) { const ul = el("ul"); items.slice(0, 200).forEach((x) => ul.appendChild(fmt(x))); d.appendChild(ul); }
+        body.appendChild(d);
+      };
+      sec("новых", fresh, "new", (x) => el("li", null, x.p.title));
+      if (st) {
+        sec("изменились", changed, "chg", (x) => { const li = el("li"); li.append(el("span", null, x.p.title + " "), el("span", "imp-diff", x.diffs.join(", "))); return li; });
+        sec("без изменений", sameItems, "same", (x) => el("li", null, x.p.title));
+        sec("есть на доске, но нет в файле", missing, "miss", (t) => el("li", null, t.title));
+      }
+      if (newCols.length) body.appendChild(el("p", "info", "Новые колонки: " + newCols.join(", ")));
+      if (data.kind === "json") {
+        body.appendChild(el("p", "info", "Файл JSON: переносятся комментарии, зависимости, повторы и обложки." +
+          (data.templates.length ? ` Шаблонов в файле: ${data.templates.length}` + (tplNew ? `, новых ${tplNew}.` : ".") : "")));
+      }
+
+      let go;
+      if (!st) {
+        body.appendChild(el("p", "info", "Будет создана отдельная доска: колонки и задачи — как в файле. Остальные доски не меняются."));
+        go = el("button", "big-btn primary", "Создать доску и загрузить");
+      } else {
+        const modes = [
+          ["update", "Добавить новые и обновить изменённые", `+${fresh.length}, обновится ${changed.length}. Ничего не удаляется.`],
+          ["add", "Только добавить новые", `+${fresh.length}. Существующие задачи не меняются.`],
+          ["replace", "Заменить всё", `Все ${curCount} задач этой доски заменятся ${data.parsed.length} из файла, колонки — как в файле` +
+            (data.kind === "json" ? ", шаблоны тоже" : "") + ". Удобно в первый раз."],
+        ];
+        const box = el("div"); box.style.marginTop = "14px";
+        modes.forEach(([v, label, hint], i) => {
+          const l = el("label", "imp-mode" + (v === "replace" ? " danger" : ""));
+          const r = el("input"); r.type = "radio"; r.name = "imode"; r.value = v; r.checked = curCount ? i === 0 : v === "replace";
+          const sp = el("span"); sp.append(el("strong", null, label), el("small", null, hint));
+          l.append(r, sp);
+          box.appendChild(l);
+        });
+        body.appendChild(box);
+        go = el("button", "big-btn primary", target === S.boardId ? "Импортировать" : "Импортировать в «" + IX.boards.find((b) => b.id === target).title + "»");
+      }
+      body.appendChild(go);
+      body.appendChild(el("p", "info", "Сразу после импорта его можно отменить кнопкой «Отменить» или ↶ вверху."));
+      go.addEventListener("click", () => {
+        const mode = st ? (($('input[name="imode"]:checked', body) || {}).value || "update") : "replace";
+        closeTop();
+        if (!st) {
+          const nm = (newName || "").trim().slice(0, 80) || fileTitle;
+          if (!createBoard(nm)) return;
+          applyImport(data, "replace", file.name);
+          S.title = nm; save(); render();
+        } else {
+          if (target !== S.boardId && !switchBoard(target, true)) return;
+          const keepTitle = S.title;
+          applyImport(data, mode, file.name);
+          if (S.title !== keepTitle && IX.boards.some((b) => b.id !== S.boardId && same(b.title, S.title))) { S.title = keepTitle; save(); render(); }
+        }
+        setView("board");
+      });
+    };
+    draw();
     back.addEventListener("click", () => closeTop());
     scr.append(head, body);
     pushLayer(scr);
@@ -2432,6 +2600,7 @@ const XLSX = (() => {
   $$("#nav button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
   $("#fab").addEventListener("click", () => openEditor(null, view === "due" ? { due_date: (P().dueMode === "calendar" && calDay) || addDays(0) } : null));
   $("#btn-undo").addEventListener("click", undo);
+  $("#title").addEventListener("click", openBoards);
   $("#btn-search").addEventListener("click", () => {
     const r = $("#search-row");
     r.hidden = !r.hidden;
