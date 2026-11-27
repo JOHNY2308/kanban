@@ -226,8 +226,10 @@ main { flex: 1 1 auto; overflow-y: auto; padding: 10px 12px calc(90px + var(--sa
 .toast.show { opacity: 1; transform: none; pointer-events: auto; }
 .toast.err { background: var(--danger); }
 .toast span { flex: 1; }
-#title { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-#title .caret { font-size: 12px; font-weight: 600; opacity: .6; margin-left: 2px; }
+#title { cursor: pointer; -webkit-tap-highlight-color: transparent; display: flex; align-items: center; min-width: 0; }
+#title .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+#title .caret { flex: 0 0 auto; white-space: nowrap; }
+#title .caret { font-size: 13px; font-weight: 700; color: var(--primary); background: var(--primary-soft); border-radius: 999px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
 .toast button { border: none; background: rgba(255,255,255,.18); color: #fff; font-weight: 700; border-radius: 8px; padding: 7px 12px; }
 
 /* ---------- Обложки и значки на карточке ---------- */
@@ -309,6 +311,16 @@ main { flex: 1 1 auto; overflow-y: auto; padding: 10px 12px calc(90px + var(--sa
 .add-link { border: 1px dashed var(--border); background: none; border-radius: 10px; padding: 9px 12px; color: var(--primary); width: 100%; text-align: left; }
 .tpl-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; scrollbar-width: none; }
 
+/* ---------- Шаблоны досок ---------- */
+.bt-tile { text-align: left; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); border-radius: 12px;
+  padding: 11px 13px; display: flex; flex-direction: column; gap: 4px; font: inherit; width: 100%; }
+.bt-tile.on { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+.bt-head { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.bt-ic { font-size: 19px; width: 26px; text-align: center; }
+.bt-desc { font-size: 13px; color: var(--muted); }
+.bt-cols { font-size: 12px; color: var(--muted); opacity: .85; line-height: 1.35; }
+.imp-mode[hidden] { display: none; }
+
 /* ---------- Плотность ---------- */
 :root[data-density="compact"] .list { gap: 6px; }
 :root[data-density="compact"] .card { padding: 8px 48px 8px 12px; }
@@ -353,6 +365,65 @@ main { flex: 1 1 auto; overflow-y: auto; padding: 10px 12px calc(90px + var(--sa
 :root[data-skin="modern"] .panel, :root[data-skin="modern"] .proj, :root[data-skin="modern"] .kpi { border-radius: 12px; }
 :root[data-skin="modern"] .bottom-nav { background: var(--surface); }
 :root[data-skin="modern"] .fab { border-radius: 50%; box-shadow: 0 6px 18px rgba(9,30,66,.35); }
+/* ================= «Люкс» ================= */
+@keyframes cardIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes cardDone { 0% { transform: none; } 35% { transform: scale(1.03); box-shadow: 0 0 0 3px rgba(22,163,74,.35); } 100% { opacity: 0; transform: translateX(30px) scale(.96); } }
+@keyframes pulse { 50% { opacity: .55; } }
+.card.anim-in { animation: cardIn .3s cubic-bezier(.2,.8,.2,1); }
+.card.completing, .focus-row.completing { animation: cardDone .34s ease-in forwards; pointer-events: none; }
+.card.completing .done-btn { background: var(--ok); color: #fff; border-color: var(--ok); }
+.card { transition: transform .18s ease, box-shadow .18s ease; touch-action: pan-y; }
+.card.swiping { transition: none; }
+.card.swiped { transition: transform .17s ease-in; }
+.card[data-sw="done"] { box-shadow: -40px 0 0 -8px var(--ok) inset, var(--shadow); }
+.card[data-sw="menu"] { box-shadow: 40px 0 0 -8px var(--primary) inset, var(--shadow); }
+.card.lifted { transform: scale(1.03); box-shadow: 0 12px 28px rgba(0,0,0,.22); }
+.card.drag-src { opacity: .35; }
+.drag-ghost { position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none; opacity: .95; box-shadow: 0 16px 34px rgba(0,0,0,.3); }
+body.dragging .col-tabs .chip, body.dragging .cal-day { outline: 2px dashed var(--border); outline-offset: -2px; }
+.drop-over { outline: 3px solid var(--primary) !important; background: var(--primary-soft) !important; transform: scale(1.06); }
+.c-parent { font-size: 12px; color: var(--muted); margin: -4px 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge-i.full { color: var(--ok); }
+.badge-i.timer-on { color: var(--ok); font-weight: 700; animation: pulse 2s infinite; }
+.avatar.has-photo { overflow: hidden; background: var(--surface-2); }
+.avatar.has-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.empty-pic { width: 110px; margin: 0 auto 8px; color: var(--primary); }
+.empty-pic svg { width: 100%; height: auto; display: block; }
+.quick-add { margin-bottom: 10px; }
+.quick-add .inp { background: var(--surface); }
+.quick-preview { font-size: 12.5px; color: var(--primary); padding: 5px 4px 0; }
+.quick-preview:empty { display: none; }
+.sub-check { width: 26px; height: 26px; border-radius: 7px; border: 2px solid var(--border); background: var(--surface); color: #fff; font-weight: 800; flex: none; }
+.dep.ok .sub-check { background: var(--ok); border-color: var(--ok); }
+.time-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.focus-timer { border: 1px solid var(--border); background: var(--surface); border-radius: 10px; height: 40px; min-width: 48px; padding: 0 12px; font-weight: 600; color: var(--text); }
+.focus-timer.on { background: rgba(22,163,74,.12); color: var(--ok); border-color: transparent; animation: pulse 2s infinite; }
+.focus-top { display: flex; align-items: center; gap: 16px; margin: 4px 0 6px; }
+.focus-top > div:first-child { flex: 1; }
+.focus-top h1 { margin: 2px 0 0; font-size: 26px; }
+.focus-date { color: var(--muted); text-transform: capitalize; font-size: 14px; }
+.focus-ring { --p: 0; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; align-content: center;
+  background: radial-gradient(closest-side, var(--bg) 77%, transparent 79% 100%), conic-gradient(var(--ok) calc(var(--p) * 1%), var(--surface-2) 0); }
+.focus-ring b { font-size: 18px; line-height: 1; } .focus-ring small { font-size: 10px; color: var(--muted); }
+.focus-row { display: flex; align-items: center; gap: 12px; background: var(--surface); border-radius: 14px; padding: 14px; margin-bottom: 8px;
+  box-shadow: var(--shadow); border-left: 5px solid var(--p-medium, #94a3b8); }
+.focus-row.prio-critical { border-left-color: var(--p-critical); } .focus-row.prio-high { border-left-color: var(--p-high); } .focus-row.prio-low { border-left-color: var(--p-low); }
+.focus-check { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); color: transparent; font-size: 19px; font-weight: 800; flex: none; }
+.focus-check:active { border-color: var(--ok); color: var(--ok); }
+.focus-info { flex: 1; min-width: 0; }
+.focus-title { font-size: 17px; font-weight: 600; }
+.focus-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.focus-done { color: var(--muted); text-decoration: line-through; padding: 4px 6px; }
+.group-title.ok { color: var(--ok); }
+.summary-card { position: fixed; left: 10px; right: 10px; top: calc(10px + env(safe-area-inset-top)); z-index: 90; display: flex; align-items: center; gap: 8px;
+  background: var(--surface); color: var(--text); border-radius: 14px; padding: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.2); border-left: 5px solid var(--primary);
+  transform: translateY(-140%); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.summary-card.show { transform: none; }
+.summary-text { flex: 1; font-size: 14px; }
+.summary-card button { border: none; background: var(--primary); color: #fff; border-radius: 10px; height: 38px; padding: 0 12px; font-weight: 600; white-space: nowrap; }
+.summary-card button.x { background: none; color: var(--muted); padding: 0 6px; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .card, .card.anim-in, .card.completing, .focus-row.completing, .summary-card { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
@@ -360,6 +431,7 @@ main { flex: 1 1 auto; overflow-y: auto; padding: 10px 12px calc(90px + var(--sa
   <div class="title-row">
     <h1 id="title">Канбан</h1>
     <button class="icon-btn" id="btn-undo" aria-label="Отменить" hidden>↶</button>
+    <button class="icon-btn" id="btn-focus" aria-label="Фокус: мои задачи на сегодня">🎯</button>
     <button class="icon-btn" id="btn-search" aria-label="Поиск">🔍</button>
     <button class="icon-btn" id="btn-filter" aria-label="Фильтры">⚲</button>
   </div>
@@ -683,6 +755,7 @@ const XLSX = (() => {
   "use strict";
 
   const KEY = "kanban-mobile-v1";
+  const APP_VERSION = "3.5.2 от 27.11.2026 — без Pyrus";
   const DONE_TITLE = "Выполнено";
   const PRIO = ["critical", "high", "medium", "low"];
   const PRIO_LABEL = { low: "Низкий", medium: "Средний", high: "Высокий", critical: "Критичный" };
@@ -706,10 +779,13 @@ const XLSX = (() => {
   const FIELD_LABELS = { column: "колонка", description: "описание", assignee: "ответственный", priority: "приоритет",
     due_date: "срок", tags: "метки", checklist: "чек-лист", links: "ссылки", archived: "архив",
     cover: "обложка", recurrence: "повтор", blocked_by: "зависимости", comments: "комментарии" };
-  const RECURRENCE = { daily: "каждый день", weekdays: "по будням", weekly: "каждую неделю", biweekly: "раз в две недели", monthly: "каждый месяц" };
+  const RECURRENCE = { daily: "каждый день", weekdays: "по будням", weekly: "каждую неделю", biweekly: "раз в две недели", monthly: "каждый месяц",
+    quarterly: "раз в квартал", yearly: "раз в год" };
   const COVER_LABEL = { red: "Красная", orange: "Оранжевая", yellow: "Жёлтая", green: "Зелёная", teal: "Бирюзовая", blue: "Синяя", purple: "Фиолетовая", pink: "Розовая", gray: "Серая" };
   const BGS = { blue: "Синий", ocean: "Океан", forest: "Лес", sunset: "Закат", berry: "Ягоды", graphite: "Графит", sky: "Небо", lavender: "Лаванда", dots: "Точки", plain: "Светлый" };
   const STUCK_DAYS = 7;
+  // Шаблоны досок — копия kanban/static/board_templates.json
+  const BOARD_TEMPLATES = [{"id":"basic","group":"Базовые","icon":"▦","name":"Обычная канбан-доска","desc":"Новые → В работе → На проверке → Выполнено","columns":[{"title":"Новые","strike":false,"limit":null},{"title":"В работе","strike":false,"limit":null},{"title":"На проверке","strike":false,"limit":null},{"title":"Выполнено","strike":true,"limit":null}],"done":"Выполнено","tags":[],"cards":[],"tip":""},{"id":"empty","group":"Базовые","icon":"□","name":"Пустая доска","desc":"Одна колонка — дальше настроите сами","columns":[{"title":"Задачи","strike":false,"limit":null}],"done":null,"tags":[],"cards":[],"tip":""},{"id":"okr","group":"Работа","icon":"🎯","name":"OKR — цели и ключевые результаты","desc":"Колонка — цель, карточки — измеримые результаты со сроком","columns":[{"title":"Цель 1: …","strike":false,"limit":null},{"title":"Цель 2: …","strike":false,"limit":null},{"title":"Цель 3: …","strike":false,"limit":null},{"title":"Достигнуто","strike":true,"limit":null}],"done":"Достигнуто","tags":["KR"],"cards":[{"col":0,"title":"KR: сократить время ответа клиенту до 2 часов","description":"Сейчас: 6 ч. Срок — конец квартала.\nИнициативы — в чек-листе.","tags":["KR"],"checklist":["Шаблоны ответов","Дежурства в чате"],"priority":"high","cover":""},{"col":0,"title":"KR: 90% обращений закрыты с первого раза","description":"","tags":["KR"],"checklist":[],"priority":"medium","cover":""},{"col":1,"title":"KR: …","description":"Сформулируйте результат с цифрой и сроком","tags":["KR"],"checklist":[],"priority":"medium","cover":""}],"tip":"Переименуйте колонки «Цель 1/2/3» в свои цели. В карточке — ключевой результат с цифрой и сроком, в чек-листе — инициативы. На встречах обсуждайте, изменился ли результат, а не сколько задач закрыто."},{"id":"eisenhower","group":"Работа","icon":"⊞","name":"Матрица Эйзенхауэра","desc":"Приоритеты: важно / срочно","columns":[{"title":"Важно и срочно","strike":false,"limit":null},{"title":"Важно, не срочно","strike":false,"limit":null},{"title":"Срочно, не важно","strike":false,"limit":null},{"title":"Не важно и не срочно","strike":false,"limit":null},{"title":"Выполнено","strike":true,"limit":null}],"done":"Выполнено","tags":[],"cards":[{"col":0,"title":"Ошибка, которая мешает клиентам работать","description":"","tags":[],"checklist":[],"priority":"critical","cover":"red"},{"col":1,"title":"Обучение сотрудников","description":"Планировать заранее — сюда должно уходить больше всего времени","tags":[],"checklist":[],"priority":"high","cover":""},{"col":2,"title":"Созвон без повестки","description":"Делегировать или ограничить по времени","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":3,"title":"Косметические правки","description":"","tags":[],"checklist":[],"priority":"low","cover":""}],"tip":"Если «Срочно, не важно» постоянно переполнена — команда живёт в текучке: делегируйте такие задачи или ограничивайте время на них. Главное — «Важно, не срочно»."},{"id":"retro","group":"Работа","icon":"🔁","name":"Ретроспектива команды","desc":"Что сохраняем, меняем, прекращаем","columns":[{"title":"Сохраняем","strike":false,"limit":null},{"title":"Меняем","strike":false,"limit":null},{"title":"Прекращаем","strike":false,"limit":null},{"title":"Задачи по итогам","strike":false,"limit":null},{"title":"Выполнено","strike":true,"limit":null}],"done":"Выполнено","tags":["наблюдение"],"cards":[{"col":0,"title":"Короткие ежедневные созвоны помогают","description":"","tags":["наблюдение"],"checklist":[],"priority":"medium","cover":""},{"col":1,"title":"Задачи приходят без описания","description":"Договориться о шаблоне задачи","tags":["наблюдение"],"checklist":[],"priority":"medium","cover":""},{"col":2,"title":"Срочные правки в пятницу вечером","description":"","tags":["наблюдение"],"checklist":[],"priority":"medium","cover":""}],"tip":"После спринта или проекта каждый добавляет наблюдения. Похожие объединяйте, важные превращайте в задачи (колонка «Задачи по итогам»). Карточки не удаляйте — к ним удобно вернуться на следующей встрече."},{"id":"meetings","group":"Работа","icon":"📅","name":"Планирование встреч","desc":"Встреча = карточка с повесткой и итогами","columns":[{"title":"Нужно встретиться","strike":false,"limit":null},{"title":"Назначено","strike":false,"limit":null},{"title":"Подготовка","strike":false,"limit":null},{"title":"Состоялась","strike":false,"limit":null},{"title":"Итоги и договорённости","strike":true,"limit":null}],"done":"Итоги и договорённости","tags":["рабочая","клиентская","партнёрская","интервью"],"cards":[{"col":0,"title":"1:1 с сотрудником","description":"Участники:\nСсылка на звонок:","tags":["рабочая"],"checklist":["Обратная связь","Цели на месяц"],"priority":"medium","cover":""},{"col":1,"title":"Встреча с клиентом","description":"Дата, место или ссылка на звонок — в сроке и описании","tags":["клиентская"],"checklist":[],"priority":"medium","cover":""},{"col":2,"title":"Собеседование","description":"","tags":["интервью"],"checklist":["Изучить резюме","Подготовить вопросы"],"priority":"medium","cover":""}],"tip":"Одна встреча — одна карточка: участники, ссылка на звонок, материалы, темы в чек-листе. Дату ставьте в срок — встречи будут видны в календаре «Сроки». После встречи запишите итоги в комментарии."},{"id":"brainstorm","group":"Работа","icon":"💡","name":"Мозговой штурм","desc":"От сбора идей до прототипа","columns":[{"title":"Сбор идей","strike":false,"limit":null},{"title":"Отобранные","strike":false,"limit":null},{"title":"Доработка","strike":false,"limit":null},{"title":"Тест / прототип","strike":false,"limit":null},{"title":"Готово","strike":true,"limit":null}],"done":"Готово","tags":["маркетинг","продукт","сервис"],"cards":[{"col":0,"title":"Идея: чат-бот для частых вопросов","description":"Затраты / эффект / сроки: …","tags":["сервис"],"checklist":[],"priority":"medium","cover":""},{"col":0,"title":"Идея: видеообзоры продукта","description":"","tags":["маркетинг"],"checklist":[],"priority":"medium","cover":""},{"col":1,"title":"Идея: пробный период 14 дней","description":"","tags":["продукт"],"checklist":[],"priority":"medium","cover":""}],"tip":"Сначала собирайте всё без критики. Потом отбирайте по затратам, эффекту и срокам — оценку пишите в описании. Метки группируют идеи по темам."},{"id":"knowledge","group":"Работа","icon":"📚","name":"База знаний команды","desc":"Инструкции, ссылки и файлы в одном месте","columns":[{"title":"Процессы","strike":false,"limit":null},{"title":"Инструменты","strike":false,"limit":null},{"title":"Регламенты","strike":false,"limit":null},{"title":"Вопросы и ответы","strike":false,"limit":null},{"title":"Устарело","strike":false,"limit":null}],"done":null,"tags":[],"cards":[{"col":0,"title":"Как оформить отпуск","description":"Шаги и ссылки на шаблоны","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":1,"title":"Доступы к сервисам","description":"Где взять логин и к кому обращаться","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":3,"title":"Где лежат макеты?","description":"","tags":[],"checklist":[],"priority":"medium","cover":""}],"tip":"Каждая карточка — инструкция, ссылка или файл. Устаревшее не удаляйте, а переносите в «Устарело»."},{"id":"risks","group":"Работа","icon":"⚠","name":"Карта рисков проекта","desc":"Риски как часть ежедневной работы","columns":[{"title":"Возможные риски","strike":false,"limit":null},{"title":"План действий","strike":false,"limit":null},{"title":"В работе","strike":false,"limit":null},{"title":"Закрыто","strike":true,"limit":null}],"done":"Закрыто","tags":["финансовый","операционный","репутационный","технический"],"cards":[{"col":0,"title":"Подрядчик задерживает поставку","description":"Вероятность: средняя\nВлияние: высокое\nЧто делаем: запасной поставщик","tags":["операционный"],"checklist":[],"priority":"high","cover":"yellow"},{"col":0,"title":"Сбой серверов в день запуска","description":"Вероятность: низкая\nВлияние: критичное","tags":["технический"],"checklist":[],"priority":"critical","cover":"red"},{"col":1,"title":"Рост курса — бюджет закупок","description":"","tags":["финансовый"],"checklist":[],"priority":"medium","cover":"green"}],"tip":"Серьёзность — приоритетом и обложкой: красная — критичный риск, жёлтая — средний, зелёная — малозначимый. Тип риска — меткой. В описании — вероятность, влияние и план; у каждого риска есть ответственный."},{"id":"onboarding","group":"Работа","icon":"👋","name":"Онбординг сотрудника","desc":"Адаптация новичка по шагам","columns":[{"title":"До выхода","strike":false,"limit":null},{"title":"Первый день","strike":false,"limit":null},{"title":"Первая неделя","strike":false,"limit":null},{"title":"Первый месяц","strike":false,"limit":null},{"title":"Полезные материалы","strike":false,"limit":null},{"title":"Выполнено","strike":true,"limit":null}],"done":"Выполнено","tags":[],"cards":[{"col":0,"title":"Подготовить ноутбук и доступы","description":"","tags":[],"checklist":["Ноутбук","Почта","Мессенджер","Документы"],"priority":"medium","cover":""},{"col":1,"title":"Знакомство с командой","description":"","tags":[],"checklist":["Экскурсия","Вводные материалы"],"priority":"medium","cover":""},{"col":2,"title":"Первые задачи и базовые курсы","description":"","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":3,"title":"Встречи с наставником и обратная связь","description":"","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":4,"title":"Ссылки, инструкции, видеоуроки","description":"","tags":[],"checklist":[],"priority":"medium","cover":""}],"tip":"Новичок отмечает каждый шаг галочкой ✓ — так видно, где он сейчас. Материалы держите в «Полезных материалах»."},{"id":"roadmap","group":"Работа","icon":"🗺","name":"Дорожная карта продукта","desc":"Сейчас / Далее / Позже — без жёстких дат","columns":[{"title":"Сейчас","strike":false,"limit":null},{"title":"Далее","strike":false,"limit":null},{"title":"Позже","strike":false,"limit":null},{"title":"Выпущено","strike":true,"limit":null}],"done":"Выпущено","tags":["инициатива"],"cards":[{"col":0,"title":"Мобильное приложение","description":"Ожидаемый эффект: …","tags":["инициатива"],"checklist":[],"priority":"high","cover":""},{"col":1,"title":"Интеграция с 1С","description":"","tags":["инициатива"],"checklist":[],"priority":"medium","cover":""},{"col":2,"title":"Выход на новый рынок","description":"","tags":["инициатива"],"checklist":[],"priority":"medium","cover":""}],"tip":"Карточка — крупная инициатива и ожидаемый эффект. Если удобнее, переименуйте колонки в кварталы."},{"id":"feedback","group":"Работа","icon":"💬","name":"Улучшения по обратной связи","desc":"От отзыва клиента до релиза","columns":[{"title":"Собрано","strike":false,"limit":null},{"title":"На рассмотрении","strike":false,"limit":null},{"title":"Принято в работу","strike":false,"limit":null},{"title":"В процессе","strike":false,"limit":null},{"title":"Реализовано","strike":true,"limit":null}],"done":"Реализовано","tags":["соцсети","тикет","встреча"],"cards":[{"col":0,"title":"Нет тёмной темы","description":"Источник: соцсети\nПольза: …","tags":["соцсети"],"checklist":[],"priority":"medium","cover":""},{"col":0,"title":"Долго грузится отчёт","description":"Источник: обращение в поддержку","tags":["тикет"],"checklist":[],"priority":"high","cover":""},{"col":1,"title":"Экспорт в PDF","description":"Источник: встреча с клиентом","tags":["встреча"],"checklist":[],"priority":"medium","cover":""}],"tip":"В карточке — источник (метка), описание, скриншоты, предполагаемая польза. На рассмотрении оцените пользу, приоритет и затраты."},{"id":"events","group":"Работа","icon":"🎉","name":"Мероприятие","desc":"Корпоратив, семинар, конференция","columns":[{"title":"Идеи","strike":false,"limit":null},{"title":"Согласование","strike":false,"limit":null},{"title":"Подготовка","strike":false,"limit":null},{"title":"Проведено","strike":true,"limit":null},{"title":"Архив и отчёты","strike":false,"limit":null}],"done":"Проведено","tags":[],"cards":[{"col":0,"title":"Летний корпоратив","description":"Цель, формат, предварительный бюджет","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":2,"title":"Печать баннеров","description":"","tags":[],"checklist":["Макет","Согласование","Заказ"],"priority":"medium","cover":""},{"col":2,"title":"Брифинг спикеров","description":"","tags":[],"checklist":[],"priority":"medium","cover":""}],"tip":"У каждой подзадачи подготовки — свой ответственный и срок. После события сложите отчёты, фото и выводы в «Архив и отчёты»."},{"id":"launch","group":"Работа","icon":"🚀","name":"Запуск продукта или услуги","desc":"Этапы от исследования до масштабирования","columns":[{"title":"Идея и исследование","strike":false,"limit":null},{"title":"Разработка","strike":false,"limit":null},{"title":"Подготовка к запуску","strike":false,"limit":null},{"title":"Запуск","strike":false,"limit":null},{"title":"После запуска","strike":false,"limit":null},{"title":"Выполнено","strike":true,"limit":null}],"done":"Выполнено","tags":[],"cards":[{"col":0,"title":"Анализ рынка и конкурентов","description":"","tags":[],"checklist":["Рынок","Целевая аудитория","Конкуренты"],"priority":"medium","cover":""},{"col":1,"title":"Прототип и тестирование","description":"","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":2,"title":"Маркетинговая стратегия и материалы","description":"","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":3,"title":"Реклама и PR","description":"","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":4,"title":"Сбор обратной связи и доработки","description":"","tags":[],"checklist":[],"priority":"medium","cover":""}],"tip":"Колонки — этапы. Задачи каждого этапа живут в своей колонке; когда задача сделана — ✓."},{"id":"gtd","group":"Личное","icon":"📥","name":"GTD — личная продуктивность","desc":"Входящие, проекты, следующие действия","columns":[{"title":"Входящие","strike":false,"limit":null},{"title":"Проекты","strike":false,"limit":null},{"title":"Следующие действия","strike":false,"limit":null},{"title":"Ожидание","strike":false,"limit":null},{"title":"Когда-нибудь / возможно","strike":false,"limit":null},{"title":"Готово","strike":true,"limit":null}],"done":"Готово","tags":[],"cards":[{"col":1,"title":"Запуск рекламной кампании","description":"Все шаги — в чек-листе","tags":[],"checklist":["Медиаплан","Креативы","Запуск"],"priority":"medium","cover":""},{"col":2,"title":"Согласовать медиаплан с клиентом","description":"Только один ближайший шаг","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":3,"title":"Жду комментарий эксперта","description":"","tags":[],"checklist":[],"priority":"medium","cover":""}],"tip":"Всё новое — во «Входящие». В «Следующих действиях» — только один ближайший шаг по каждому проекту; то, что зависит от других, — в «Ожидание» (можно указать зависимость). Раз в неделю пересматривайте доску."},{"id":"retro_personal","group":"Личное","icon":"🪞","name":"Личная ретроспектива","desc":"Сильные стороны, сложности, шаги","columns":[{"title":"Сильные стороны","strike":false,"limit":null},{"title":"Сложности","strike":false,"limit":null},{"title":"Шаги на будущее","strike":false,"limit":null},{"title":"Сделано","strike":true,"limit":null}],"done":"Сделано","tags":[],"cards":[{"col":0,"title":"Довела проект до конца в срок","description":"","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":1,"title":"Трудно сказать «нет»","description":"","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":2,"title":"Планировать неделю в понедельник","description":"","tags":[],"checklist":[],"priority":"medium","cover":""}],"tip":"Раз в месяц или после проекта: что получилось, что мешало, что делать иначе."},{"id":"learning","group":"Личное","icon":"🎓","name":"Обучение и развитие","desc":"Цель, разбитая на шаги","columns":[{"title":"Запланировано","strike":false,"limit":null},{"title":"В процессе","strike":false,"limit":null},{"title":"Повторить","strike":false,"limit":null},{"title":"Сделано","strike":true,"limit":null}],"done":"Сделано","tags":[],"cards":[{"col":0,"title":"Пройти курс итальянского до A2","description":"","tags":[],"checklist":["Модуль 1","Модуль 2","Модуль 3"],"priority":"medium","cover":""},{"col":0,"title":"Выучить 100 слов","description":"","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":0,"title":"Посмотреть фильм на итальянском","description":"","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":0,"title":"Разговорная практика раз в неделю","description":"","tags":[],"checklist":[],"priority":"medium","cover":""}],"tip":"Большую цель разбейте на крупные шаги. То, что стоит закрепить, отправляйте в «Повторить»."},{"id":"trip","group":"Личное","icon":"🧳","name":"Подготовка к поездке","desc":"Сборы, план на месте, после возвращения","columns":[{"title":"До отъезда","strike":false,"limit":null},{"title":"Сделано","strike":true,"limit":null},{"title":"На месте","strike":false,"limit":null},{"title":"После возвращения","strike":false,"limit":null}],"done":"Сделано","tags":[],"cards":[{"col":0,"title":"Билеты и страховка","description":"Ссылки на брони — в ссылках карточки","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":0,"title":"Собрать вещи","description":"","tags":[],"checklist":["Документы","Зарядки","Аптечка","Одежда"],"priority":"medium","cover":""},{"col":2,"title":"Экскурсия по старому городу","description":"Адрес и время","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":3,"title":"Разобрать фото","description":"","tags":[],"checklist":[],"priority":"medium","cover":""}],"tip":"Сделанное из «До отъезда» отмечайте ✓ — карточка уедет в «Сделано»."},{"id":"books","group":"Личное","icon":"🎬","name":"Книги и фильмы","desc":"Очередь чтения и просмотра","columns":[{"title":"Книги","strike":false,"limit":null},{"title":"Фильмы и сериалы","strike":false,"limit":null},{"title":"Выбрано на неделю","strike":false,"limit":null},{"title":"Прочитано / просмотрено","strike":true,"limit":null}],"done":"Прочитано / просмотрено","tags":[],"cards":[{"col":0,"title":"Книга: …","description":"","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":1,"title":"Сериал: …","description":"","tags":[],"checklist":[],"priority":"medium","cover":""}],"tip":"В «Выбрано» — план на неделю. В завершённых оставляйте заметку или рецензию в комментариях."},{"id":"gifts","group":"Личное","icon":"🎁","name":"Идеи подарков","desc":"Колонка на каждого человека","columns":[{"title":"Маме","strike":false,"limit":null},{"title":"Папе","strike":false,"limit":null},{"title":"Партнёру","strike":false,"limit":null},{"title":"Детям","strike":false,"limit":null},{"title":"Куплено / подарено","strike":true,"limit":null}],"done":"Куплено / подарено","tags":[],"cards":[{"col":0,"title":"Сертификат в SPA","description":"Цена: …\nМагазин — в ссылках","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":2,"title":"Наушники","description":"Купить до праздника — поставьте срок","tags":[],"checklist":[],"priority":"medium","cover":""}],"tip":"Переименуйте колонки под своих близких. Ссылки на магазины и цену — в карточке, дедлайн — в сроке. Купили — ✓."},{"id":"dating","group":"Личное","icon":"💞","name":"Знакомства","desc":"Каждое знакомство — карточка","columns":[{"title":"Познакомились","strike":false,"limit":null},{"title":"Переписка / созвон","strike":false,"limit":null},{"title":"Встреча","strike":false,"limit":null},{"title":"Совпали","strike":true,"limit":null},{"title":"Не сошлось","strike":false,"limit":null}],"done":"Совпали","tags":["приложение","друзья","работа"],"cards":[{"col":0,"title":"Имя","description":"Мысли о человеке, заметки после встречи","tags":["приложение"],"checklist":[],"priority":"medium","cover":""}],"tip":"Источник знакомства — меткой, впечатления — в описании и комментариях."},{"id":"shopping","group":"Личное","icon":"🛍","name":"Осознанные покупки","desc":"Фильтр импульсивных покупок","columns":[{"title":"Хочу","strike":false,"limit":null},{"title":"Подумаю ещё","strike":false,"limit":null},{"title":"Покупаю","strike":false,"limit":null},{"title":"Радуюсь / зря","strike":true,"limit":null}],"done":"Радуюсь / зря","tags":[],"cards":[{"col":0,"title":"Кофемашина","description":"Цена: …","tags":[],"checklist":[],"priority":"medium","cover":""},{"col":1,"title":"Новые кроссовки","description":"Подождать неделю","tags":[],"checklist":[],"priority":"medium","cover":""}],"tip":"Каждое желание выдержите в «Подумаю ещё» несколько дней или неделю. Значок ⏳ покажет, сколько дней карточка там лежит."},{"id":"fun","group":"Личное","icon":"🍿","name":"Досуг для компании","desc":"Идеи, голосование, план, впечатления","columns":[{"title":"Идеи","strike":false,"limit":null},{"title":"Голосуем","strike":false,"limit":null},{"title":"Запланировано","strike":false,"limit":null},{"title":"Сходили","strike":true,"limit":null},{"title":"Лучшее за год","strike":false,"limit":null}],"done":"Сходили","tags":["фильм","выставка","концерт","бар","прогулка"],"cards":[{"col":0,"title":"Выставка","description":"","tags":["выставка"],"checklist":[],"priority":"medium","cover":""},{"col":0,"title":"Концерт","description":"","tags":["концерт"],"checklist":[],"priority":"medium","cover":""},{"col":1,"title":"Прогулка по набережной","description":"","tags":["прогулка"],"checklist":[],"priority":"medium","cover":""}],"tip":"Голосуйте в общем чате или комментариями. Дату — в срок карточки, впечатления и фото — в комментарии."},{"id":"survival","group":"Личное","icon":"🎒","name":"Сборы в поход или на фестиваль","desc":"Шуточный «апокалипсис-канбан», всерьёз — для поездок","columns":[{"title":"Вода","strike":false,"limit":null},{"title":"Еда","strike":false,"limit":null},{"title":"Энергия и связь","strike":false,"limit":null},{"title":"Документы и деньги","strike":false,"limit":null},{"title":"Развлечения","strike":false,"limit":null},{"title":"Собрано","strike":true,"limit":null}],"done":"Собрано","tags":[],"cards":[{"col":0,"title":"Вода и фильтр","description":"","tags":[],"checklist":["Канистра","Фильтр","Таблетки"],"priority":"medium","cover":""},{"col":2,"title":"Фонарики и пауэрбанки","description":"","tags":[],"checklist":["Фонарик","Пауэрбанк","Батарейки","Рации"],"priority":"medium","cover":""},{"col":3,"title":"Копии паспортов и наличные","description":"","tags":[],"checklist":[],"priority":"medium","cover":""}],"tip":"У каждой карточки — ответственный. Собрали — ✓, обсуждение — в комментариях карточки."}];
   const UNDO_MAX = 10;
   const DEFAULT_PREFS = { skin: "classic", bg: "blue", density: "normal", tapAssignee: "filter", tapDue: "filter", dueMode: "list" };
 
@@ -741,7 +817,12 @@ const XLSX = (() => {
     return new Date(iso + "T00:00:00").toLocaleDateString("ru-RU", year ? { day: "2-digit", month: "2-digit", year: "numeric" } : { day: "numeric", month: "short" });
   }
   function initials(n) { return n.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join("") || "?"; }
-  function avatar(n) { const a = el("span", "avatar", initials(n)); a.style.background = `hsl(${hue(n)} 55% 45%)`; return a; }
+  function avatar(n) {
+    const url = typeof avaUrl === "function" ? avaUrl(n) : null;
+    const a = el("span", "avatar" + (url ? " has-photo" : ""), url ? "" : initials(n));
+    if (url) { const img = el("img"); img.src = url; img.alt = ""; a.appendChild(img); } else a.style.background = `hsl(${hue(n)} 55% 45%)`;
+    return a;
+  }
   function tagEl(t) { const s = el("span", "tag", t); s.style.setProperty("--h", hue(t)); return s; }
 
   // ================= Данные =================
@@ -764,6 +845,8 @@ const XLSX = (() => {
   }
   function fixState(s) {
     s.columns = s.columns || []; s.tasks = s.tasks || []; s.people = s.people || []; s.templates = s.templates || [];
+    s.settings = s.settings && typeof s.settings === "object" ? s.settings : {};
+    s.trash = Array.isArray(s.trash) ? s.trash : [];
     s.prefs = Object.assign({}, DEFAULT_PREFS, s.prefs || {});
     s.columns.forEach((c) => { if (c.strike === undefined) c.strike = same(c.title, DONE_TITLE); });
     s.tasks.forEach(fixTask);
@@ -846,10 +929,11 @@ const XLSX = (() => {
     if (!quiet) toast("Доска «" + (S.title || "Канбан") + "»");
     return true;
   }
-  function createBoard(title) {
+  function createBoard(title, tpl, examples) {
     const id = "b" + uid().slice(0, 10);
     const st = defaultState();
-    st.title = title || "Новая доска"; st.boardId = id;
+    st.title = title || "Новая доска"; st.boardId = id; st.settings = {};
+    if (tpl) applyTemplate(st, tpl, examples !== false);
     try { localStorage.setItem(BKEY(id), JSON.stringify(st)); }
     catch (e) { toast("Память телефона переполнена", true); return false; }
     IX.boards.push({ id, title: st.title, count: 0 });
@@ -869,10 +953,86 @@ const XLSX = (() => {
     saveIndex(); render();
     toast(`Доска «${b.title}» удалена`);
   }
-  async function newBoardDialog() {
-    const v = ((await prompt("Название новой доски", "", "Например, Ремонт офиса")) || "").trim();
-    if (!v) return;
-    if (createBoard(v.slice(0, 80))) toast(`Доска «${S.title}» создана`);
+  // ---------- Шаблоны досок (те же, что на ПК: static/board_templates.json) ----------
+  function applyTemplate(st, tpl, examples) {
+    st.columns = tpl.columns.map((c) => ({ id: uid(), title: c.title, strike: !!c.strike, limit: c.limit ?? null }));
+    st.tasks = [];
+    st.settings = Object.assign({}, st.settings, { template: tpl.id });
+    const done = tpl.done ? st.columns.find((c) => c.title === tpl.done) : null;
+    if (done) st.settings.done_column = done.id; else delete st.settings.done_column;
+    if (!examples) return st;
+    const order = {};
+    const put = (ci, f) => {
+      const t = Object.assign(newTask(st.columns[ci].id), f);
+      t.order = order[ci] = (order[ci] ?? -1) + 1;
+      st.tasks.push(t);
+    };
+    if (tpl.tip) put(0, { title: "ℹ Как работать с этой доской", description: tpl.tip, priority: "low", cover: "blue" });
+    tpl.cards.forEach((k) => put(k.col, { title: k.title, description: k.description || "", tags: (k.tags || []).slice(),
+      priority: k.priority || "medium", cover: k.cover || "",
+      checklist: (k.checklist || []).map((x) => ({ id: uid().slice(0, 10), text: x, done: false })) }));
+    return st;
+  }
+  // Экран «Новая доска»: название + шаблон. intoCurrent — применить к открытой (пустой) доске
+  function newBoardDialog(intoCurrent) {
+    let picked = intoCurrent ? "basic" : "basic", touched = false, examples = true;
+    const scr = el("div", "screen");
+    const head = el("div", "screen-head");
+    const back = el("button", "icon-btn", "✕");
+    const ok = el("button", "save", "Создать");
+    head.append(back, el("h2", null, intoCurrent ? "Шаблон доски" : "Новая доска"), ok);
+    const body = el("div", "screen-body");
+    const nf = el("div", "f");
+    nf.appendChild(el("label", null, "Название доски"));
+    const name = el("input", "inp"); name.placeholder = "Например, Ремонт офиса"; name.maxLength = 80;
+    if (intoCurrent) { name.value = S.title && S.title !== "Канбан" ? S.title : ""; touched = !!name.value; }
+    name.addEventListener("input", () => { touched = !!name.value.trim(); });
+    nf.appendChild(name);
+    body.appendChild(nf);
+    const exl = el("label", "imp-mode");
+    const exb = el("input"); exb.type = "checkbox"; exb.checked = true;
+    exb.addEventListener("change", () => { examples = exb.checked; });
+    const exs = el("span"); exs.append(el("strong", null, "Примеры карточек и подсказка"), el("small", null, "Их легко удалить, когда разберётесь"));
+    exl.append(exb, exs);
+    const tiles = [];
+    const groups = {};
+    BOARD_TEMPLATES.forEach((t) => { (groups[t.group] = groups[t.group] || []).push(t); });
+    Object.entries(groups).forEach(([g, list]) => {
+      body.appendChild(el("div", "group-title", g));
+      const box = el("div", "list");
+      list.forEach((t) => {
+        const b = el("button", "bt-tile" + (t.id === picked ? " on" : "")); b.type = "button";
+        const h = el("div", "bt-head"); h.append(el("span", "bt-ic", t.icon), el("b", null, t.name));
+        b.append(h, el("div", "bt-desc", t.desc), el("div", "bt-cols", t.columns.map((c) => c.title).join(" → ")));
+        b.addEventListener("click", () => {
+          picked = t.id;
+          tiles.forEach((x) => x.classList.toggle("on", x === b));
+          if (!touched) name.value = t.id === "basic" || t.id === "empty" ? "" : t.name;
+          exl.hidden = !t.cards.length && !t.tip;
+        });
+        tiles.push(b); box.appendChild(b);
+      });
+      body.appendChild(box);
+    });
+    exl.hidden = true;
+    body.insertBefore(exl, nf.nextSibling);
+    body.appendChild(el("p", "info", "Шаблоны — по мотивам подборки YouGile на Хабре. Колонки потом можно переименовать в «Обмен → Колонки»."));
+    ok.addEventListener("click", () => {
+      const tpl = BOARD_TEMPLATES.find((t) => t.id === picked);
+      const title = (name.value.trim() || (picked === "basic" || picked === "empty" ? (intoCurrent ? "Канбан" : "") : tpl.name)).slice(0, 80);
+      if (!title) { toast("Укажите название доски", true); name.focus(); return; }
+      closeTop();
+      if (intoCurrent) {
+        change("Доска «" + title + "» готова", () => { if (picked !== "basic") applyTemplate(S, tpl, examples); S.title = title; });
+      } else if (createBoard(title, picked === "basic" ? null : tpl, examples)) {
+        toast(`Доска «${S.title}» создана`);
+      }
+      curCol = null; setView("board");
+    });
+    back.addEventListener("click", () => closeTop());
+    scr.append(head, body);
+    pushLayer(scr);
+    setTimeout(() => name.focus(), 50);
   }
   function openBoards() {
     saveIndex();
@@ -882,7 +1042,7 @@ const XLSX = (() => {
       fn: () => switchBoard(b.id),
     }));
     items.push({ sep: true });
-    items.push({ icon: "+", label: "Новая доска…", fn: newBoardDialog });
+    items.push({ icon: "+", label: "Новая доска (шаблоны)…", fn: () => newBoardDialog(false) });
     items.push({ icon: "📥", label: "Загрузить файл с ПК…", fn: () => $("#file").click() });
     items.push({ icon: "✎", label: "Переименовать «" + (S.title || "Канбан") + "»…", fn: async () => {
       const v = ((await prompt("Название доски", S.title || "Канбан")) || "").trim();
@@ -905,7 +1065,7 @@ const XLSX = (() => {
     render();
     if (label) {
       const text = typeof label === "function" ? label(res) : label;
-      undoStack.push({ snap, text });
+      undoStack.push({ snap, text, onUndo: opts && opts.onUndo });
       if (undoStack.length > UNDO_MAX) undoStack.shift();
       toast(text, false, !(opts && opts.noUndo));
       render();
@@ -915,6 +1075,7 @@ const XLSX = (() => {
   function undo() {
     const u = undoStack.pop();
     if (!u) return;
+    if (u.onUndo) u.onUndo();
     const prefs = S.prefs, theme = S.theme;
     S = fixState(JSON.parse(u.snap));
     S.prefs = prefs; S.theme = theme;   // вид не откатываем
@@ -959,7 +1120,8 @@ const XLSX = (() => {
     list.forEach((x, i) => { x.order = i; });
   }
   function doneColumn(create) {
-    let c = S.columns.find((x) => same(x.title, DONE_TITLE));
+    const want = (S.settings || {}).done_column;   // колонка для ✓, назначенная шаблоном доски
+    let c = (want && S.columns.find((x) => x.id === want)) || S.columns.find((x) => same(x.title, DONE_TITLE));
     if (!c && create) { c = { id: uid(), title: DONE_TITLE, strike: true }; S.columns.push(c); }
     return c;
   }
@@ -981,7 +1143,11 @@ const XLSX = (() => {
     else if (rule === "weekdays") { do d.setDate(d.getDate() + 1); while (d.getDay() === 0 || d.getDay() === 6); }
     else if (rule === "weekly") d.setDate(d.getDate() + 7);
     else if (rule === "biweekly") d.setDate(d.getDate() + 14);
-    else if (rule === "monthly") { const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + 1); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); }
+    else if (rule === "monthly" || rule === "quarterly" || rule === "yearly") {
+      const n = rule === "monthly" ? 1 : rule === "quarterly" ? 3 : 12;
+      const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n);
+      d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+    }
     return isoDate(d);
   }
   // Повторяющаяся задача: при выполнении создаём следующую (как на ПК)
@@ -1024,8 +1190,9 @@ const XLSX = (() => {
   }
   function render() {
     applyLook();
-    $("#title").textContent = S.title || "Канбан";
-    $("#title").appendChild(el("span", "caret", IX.boards.length > 1 ? ` ${IX.boards.length} ▾` : " ▾"));
+    $("#title").textContent = "";
+    $("#title").appendChild(el("span", "t", S.title || "Канбан"));
+    $("#title").appendChild(el("span", "caret", IX.boards.length > 1 ? `доски: ${IX.boards.length} ▾` : "доски ▾"));
     $$("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
     const od = active().filter(overdue).length;
     $("#overdue-badge").hidden = !od;
@@ -1077,6 +1244,7 @@ const XLSX = (() => {
       b.style.setProperty("--accent", accent(i));
       b.append(el("span", null, c.title), el("span", "n", String(n)));
       b.addEventListener("click", () => { curCol = c.id; render(); });
+      b.dataset.dropCol = c.id;   // сюда можно перетащить карточку
       box.appendChild(b);
       if (c.id === curCol) requestAnimationFrame(() => b.scrollIntoView({ inline: "center", block: "nearest" }));
     });
@@ -1084,18 +1252,24 @@ const XLSX = (() => {
 
   function emptyBox(container, icon, text) {
     const d = el("div", "empty");
-    d.appendChild(el("span", "big", icon));
+    const kind = ILLU_BY_ICON[icon];
+    if (kind) { const pic = el("div", "empty-pic"); pic.innerHTML = ILLU[kind]; d.appendChild(pic); }
+    else d.appendChild(el("span", "big", icon));
     d.appendChild(document.createTextNode(text));
     container.appendChild(d);
   }
 
+  const seenPos = new Map();   // для анимации: где карточка была при прошлой отрисовке
   function card(t, opts) {
     opts = opts || {};
     const c = el("div", "card prio-" + t.priority);
     if (overdue(t)) c.classList.add("overdue");
     if (isDone(t)) c.classList.add("done");
     if (bulk && sel.has(t.id)) c.classList.add("sel");
+    if (seenPos.size && seenPos.get(t.id) !== t.column && !REDUCE()) c.classList.add("anim-in");
+    seenPos.set(t.id, t.column);
     if (t.cover) c.appendChild(el("div", "c-cover cover-" + t.cover));
+    if (t.parent_id) { const pt = task(t.parent_id); if (pt) c.appendChild(el("div", "c-parent", "↳ " + pt.title)); }
     c.appendChild(el("div", "c-title", t.title));
     if (t.description) c.appendChild(el("div", "c-desc", t.description));
     if ((t.tags || []).length) { const w = el("div", "c-tags"); t.tags.forEach((g) => w.appendChild(tagEl(g))); c.appendChild(w); }
@@ -1131,6 +1305,10 @@ const XLSX = (() => {
     if (bl.length) meta.appendChild(el("span", "badge-i block", "⛔ ждёт " + bl.length));
     if (isStuck(t)) meta.appendChild(el("span", "badge-i stuck", "⏳ " + daysInColumn(t) + " дн"));
     if (t.recurrence) meta.appendChild(el("span", "badge-i", "🔁"));
+    const kids = kidsOf(t);
+    if (kids.length) { const d = kids.filter(isDone).length; meta.appendChild(el("span", "badge-i" + (d === kids.length ? " full" : ""), `🧩 ${d}/${kids.length}`)); }
+    if (t.timer && t.timer.started_at) meta.appendChild(el("span", "badge-i timer-on", "⏱ " + fmtDur(runSec(t))));
+    else if (t.time_spent) meta.appendChild(el("span", "badge-i", "⏱ " + fmtDur(t.time_spent)));
     const nc = commentCount(t);
     if (nc) meta.appendChild(el("span", null, "💬 " + ((t.comments || []).length || "")));
     if (meta.children.length) c.appendChild(meta);
@@ -1140,16 +1318,16 @@ const XLSX = (() => {
     } else if (!t.archived) {
       const db = el("button", "done-btn", "✓");
       db.setAttribute("aria-label", "Выполнено");
-      db.addEventListener("click", (e) => { e.stopPropagation(); if (!isDone(t)) complete(t); else actions(t); });
+      db.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (isDone(t)) { actions(t); return; }
+        c.classList.add("completing");
+        setTimeout(() => complete(t).finally(() => render()), REDUCE() ? 0 : 320);
+      });
       c.appendChild(db);
     }
     c.addEventListener("click", () => { if (bulk) toggleSel(t); else openEditor(t); });
-    // долгое нажатие — меню действий (в режиме выбора — отметить)
-    let timer = null, moved = false;
-    c.addEventListener("touchstart", (e) => { moved = false; const p = e.touches[0]; c._sx = p.clientX; c._sy = p.clientY; timer = setTimeout(() => { if (!moved) { navigator.vibrate && navigator.vibrate(15); c._long = true; if (bulk) toggleSel(t); else actions(t); } }, 480); }, { passive: true });
-    c.addEventListener("touchmove", (e) => { const p = e.touches[0]; if (Math.abs(p.clientX - c._sx) > 8 || Math.abs(p.clientY - c._sy) > 8) { moved = true; clearTimeout(timer); } }, { passive: true });
-    c.addEventListener("touchend", (e) => { clearTimeout(timer); if (c._long) { c._long = false; e.preventDefault(); } });
-    c.addEventListener("contextmenu", (e) => { e.preventDefault(); clearTimeout(timer); if (!c._long) { if (bulk) toggleSel(t); else actions(t); } });
+    attachGestures(c, t);
     return c;
   }
 
@@ -1174,6 +1352,7 @@ const XLSX = (() => {
     b("👤", () => pickAssignee(selected()));
     b("⏱", () => pickDue(selected()));
     b("🏷", () => pickTag(selected()));
+    b("⇄", () => transferPick(selected()));
     b("🗄", () => { const list = selected(); change(`В архив: ${list.length}`, () => list.forEach((t) => { t.archived = true; t.archived_at = nowIso(); touch(t); })); exitBulk(); });
     b("✕", () => exitBulk(), false);
   }
@@ -1199,6 +1378,25 @@ const XLSX = (() => {
   function renderBoard(container) {
     if (!S.columns.length) { emptyBox(container, "▦", "Нет колонок. Добавьте их на вкладке «Обмен» → «Колонки»."); return; }
     projectBar(container);
+    const qa = el("div", "quick-add");
+    const qi = el("input", "inp"); qi.placeholder = "+ Быстро: «Отчёт завтра @Анна #Q4 !!»"; qi.enterKeyHint = "done";
+    const qp = el("div", "quick-preview");
+    qi.addEventListener("input", () => { const q = parseQuick(qi.value, people()); qp.textContent = q.changed ? quickPreview(q, (x) => fmtDate(x, false)) : ""; });
+    qi.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || !qi.value.trim()) return;
+      e.preventDefault();
+      const q = parseQuick(qi.value.trim(), people());
+      change(`Задача «${q.title}» создана`, () => {
+        const n = newTask(curCol);
+        Object.assign(n, { title: q.title, due_date: q.due_date || null, priority: q.priority || "medium",
+          assignee: (q.assignee && (people().find((p) => same(p, q.assignee)) || q.assignee)) || (F.mine ? S.user : ""),
+          tags: q.tags.concat(F.tag && !q.tags.some((g) => same(g, F.tag)) ? [F.tag] : []) });
+        S.tasks.push(n); setColumn(n, curCol, true);
+      });
+      setTimeout(() => { const x = $(".quick-add input"); if (x) x.focus(); }, 30);
+    });
+    qa.append(qi, qp);
+    container.appendChild(qa);
     const list = el("div", "list");
     const all = colTasks(curCol);
     const vis = all.filter(matches);
@@ -1275,6 +1473,7 @@ const XLSX = (() => {
       const b = el("button", "cal-day" + (d.getMonth() !== m - 1 ? " out" : "") + (iso === todayIso ? " today" : "") +
         (iso === calDay ? " on" : "") + (d.getDay() === 0 || d.getDay() === 6 ? " wknd" : ""));
       b.appendChild(el("span", null, String(d.getDate())));
+      b.dataset.dropDay = iso;
       const dots = el("span", "dots");
       (byDay[iso] || []).slice(0, 4).forEach((t) => dots.appendChild(el("i", isDone(t) ? "done" : overdue(t) ? "bad" : "")));
       b.appendChild(dots);
@@ -1365,16 +1564,58 @@ const XLSX = (() => {
         r.addEventListener("click", () => openEditor(t)); p.appendChild(r);
       });
     });
+    const timed = S.tasks.filter((t) => totSec(t) > 0);
+    if (timed.length) {
+      const pt = panel("⏱ Учёт времени · " + fmtDur(timed.reduce((a, t) => a + totSec(t), 0)));
+      const by = {};
+      timed.forEach((t) => (t.time_log || []).forEach((x) => { by[x.by] = (by[x.by] || 0) + x.sec; }));
+      const mx = Math.max(1, ...Object.values(by));
+      Object.entries(by).sort((a, b) => b[1] - a[1]).forEach(([n, sec]) => hbar(pt, n, [[sec, ""]], mx, fmtDur(sec)));
+      timed.sort((a, b) => totSec(b) - totSec(a)).slice(0, 8).forEach((t) => {
+        const r = el("button", "row-btn"); r.append(el("span", null, t.title), el("span", "v", fmtDur(totSec(t))));
+        r.addEventListener("click", () => openEditor(t)); pt.appendChild(r);
+      });
+    }
     container.appendChild(el("p", "info", `Всего задач: ${S.tasks.length}, в архиве ${S.tasks.length - act.length}.`));
   }
 
+  let archTab = "archive";
   function renderArchive(container) {
+    const seg = el("div", "seg"); seg.style.marginBottom = "10px";
+    [["archive", "Архив"], ["trash", `Корзина${(S.trash || []).length ? " · " + S.trash.length : ""}`]].forEach(([v, l]) => {
+      const b = el("button", archTab === v ? "on" : "", l); b.type = "button";
+      b.addEventListener("click", () => { archTab = v; render(); });
+      seg.appendChild(b);
+    });
+    container.appendChild(seg);
+    if (archTab === "trash") { renderTrash(container); return; }
     const q = norm(F.q);
     const items = S.tasks.filter((t) => t.archived && (!q || norm(t.title + " " + t.description).includes(q)))
       .sort((a, b) => (b.archived_at || "").localeCompare(a.archived_at || ""));
     const list = el("div", "list");
     if (!items.length) emptyBox(list, "🗄", "Архив пуст. Задачи попадают сюда кнопкой «В архив».");
     items.forEach((t) => list.appendChild(card(t, { showCol: true })));
+    container.appendChild(list);
+  }
+
+  function renderTrash(container) {
+    purgeTrash(S);
+    const list = el("div", "list");
+    if (!S.trash.length) emptyBox(list, "🗑", `Корзина пуста. Удалённые задачи хранятся здесь ${TRASH_DAYS} дней.`);
+    S.trash.forEach((x) => {
+      const r = el("button", "row-btn trash-row");
+      r.append(el("span", null, x.title), el("span", "v", (x.deleted_at ? new Date(x.deleted_at).toLocaleDateString("ru-RU", { day: "numeric", month: "short" }) : "")));
+      r.addEventListener("click", () => sheet(x.title, [
+        { icon: "↩", label: "Восстановить", fn: () => restoreFromTrash(x) },
+        { icon: "🗑", label: "Удалить навсегда", danger: true, fn: () => change(`«${x.title}» удалена навсегда`, () => { S.trash = S.trash.filter((y) => y !== x); }) },
+      ], `Удалил(а) ${x.deleted_by || "—"}`));
+      list.appendChild(r);
+    });
+    if (S.trash.length) {
+      const clr = el("button", "big-btn ghost", "Очистить корзину"); clr.style.marginTop = "10px";
+      clr.addEventListener("click", async () => { if (await confirmBox("Очистить корзину?", `${S.trash.length} задач удалятся навсегда.`, "Очистить")) change("Корзина очищена", () => { S.trash = []; }); });
+      list.appendChild(clr);
+    }
     container.appendChild(list);
   }
 
@@ -1389,6 +1630,10 @@ const XLSX = (() => {
     jsBtn.style.marginTop = "8px";
     jsBtn.addEventListener("click", exportJson);
     ex.append(exBtn, jsBtn);
+    const calBtn = el("button", "big-btn ghost", "📅 Экспорт в календарь (.ics)");
+    calBtn.style.marginTop = "8px";
+    calBtn.addEventListener("click", calendarMenu);
+    ex.appendChild(calBtn);
     if (S.lastExport) ex.appendChild(el("p", "info", "Последний экспорт: " + new Date(S.lastExport).toLocaleString("ru-RU")));
     container.appendChild(ex);
 
@@ -1428,6 +1673,12 @@ const XLSX = (() => {
       { label: "Светлая", check: S.theme === "light", fn: () => change(null, () => { S.theme = "light"; }) },
       { label: "Тёмная", check: S.theme === "dark", fn: () => change(null, () => { S.theme = "dark"; }) },
     ]));
+    row(look, "Спрашивать перед удалением и архивом", P().confirmDelete === "off" ? "нет" : "да", () => setPref("confirmDelete", P().confirmDelete === "off" ? "on" : "off"));
+    row(look, "Свайпы по карточке", P().swipeCards === "off" ? "выкл" : "→ выполнено, ← меню", () => setPref("swipeCards", P().swipeCards === "off" ? "on" : "off"));
+    row(look, "Моё фото", S.user && avaUrl(S.user) ? "есть" : "нет", () => {
+      if (!S.user) { toast("Сначала укажите своё имя", true); return; }
+      sheet("Моё фото", [{ icon: "📷", label: "Выбрать фото", fn: () => pickPhoto(S.user) }, ...(avaUrl(S.user) ? [{ icon: "✕", label: "Убрать фото", fn: () => removePhoto(S.user) }] : [])], "Хранится только на этом телефоне");
+    });
     row(look, "Плотность карточек", P().density === "compact" ? "компактно" : "обычно", () => setPref("density", P().density === "compact" ? "normal" : "compact"));
     row(look, "Нажатие на ответственного", P().tapAssignee === "edit" ? "изменить" : "фильтр", () => sheet("Нажатие на ответственного в карточке", [
       { label: "Показать только его задачи (фильтр)", check: P().tapAssignee !== "edit", fn: () => setPref("tapAssignee", "filter") },
@@ -1457,6 +1708,7 @@ const XLSX = (() => {
     hint.appendChild(ol);
     hint.appendChild(el("p", "info", "Задачи сопоставляются по ID, поэтому изменения ложатся на те же задачи. Удалять лучше через архив — так удаление тоже дойдёт до компьютера. Комментарии при обмене объединяются, а не перезаписываются."));
     container.appendChild(hint);
+    container.appendChild(el("p", "info", "Версия приложения: " + APP_VERSION));
   }
 
   // ================= Действия =================
@@ -1473,6 +1725,8 @@ const XLSX = (() => {
     list = list.filter((t) => !t.archived && !isDone(t));
     if (!list.length) return;
     if (!(await blockedOk(list))) return;
+    const openKids = list.flatMap((t) => kidsOf(t).filter((k) => !isDone(k) && !list.includes(k)));
+    if (openKids.length && !(await confirmBox("Есть незакрытые подзадачи", openKids.slice(0, 6).map((k) => "«" + k.title + "»").join(", ") + ". Всё равно выполнить?", "Да, выполнено"))) return;
     const created = !doneColumn(false);
     const spawned = [];
     change(() => (list.length === 1 ? `«${list[0].title}» выполнена` : `Выполнено: ${list.length}`) +
@@ -1492,16 +1746,20 @@ const XLSX = (() => {
     });
     if (bulk) exitBulk();
   }
-  function archive(t, flag) {
+  async function archive(t, flag) {
+    if (flag && !(await askDelete(t, true))) return;
     change(flag ? `«${t.title}» в архиве` : `«${t.title}» снова на доске`, () => {
       t.archived = flag; t.archived_at = flag ? nowIso() : null; touch(t);
       if (!flag) { if (!col(t.column)) t.column = S.columns[0].id; setColumn(t, t.column); }
     });
   }
-  function remove(t) {
-    change(`Задача «${t.title}» удалена`, () => {
+  async function remove(t) {
+    if (!(await askDelete(t))) return;
+    change(`«${t.title}» в корзине`, () => {
       S.tasks = S.tasks.filter((x) => x !== t);
-      S.tasks.forEach((x) => { x.blocked_by = (x.blocked_by || []).filter((id) => id !== t.id); });
+      S.tasks.forEach((x) => { x.blocked_by = (x.blocked_by || []).filter((id) => id !== t.id); if (x.parent_id === t.id) x.parent_id = ""; });
+      S.trash = [Object.assign(clone(t), { deleted_at: nowIso(), deleted_by: S.user || "телефон" })].concat(S.trash || []);
+      purgeTrash(S);
     });
   }
   function duplicate(t) {
@@ -1598,6 +1856,91 @@ const XLSX = (() => {
     "Когда задача выполнена, появится следующая со сдвинутым сроком");
   }
 
+  // ---------- Перенос задач в другую доску ----------
+  function transferPick(list) {
+    list = list.filter(Boolean);
+    if (!list.length) return;
+    saveIndex();
+    const others = IX.boards.filter((b) => b.id !== S.boardId);
+    if (!others.length) {
+      sheet("Другой доски пока нет", [{ icon: "+", label: "Создать доску…", fn: () => newBoardDialog(false) }],
+        "Создайте вторую доску — потом задачи можно будет переносить в неё");
+      return;
+    }
+    sheet(list.length === 1 ? "В какую доску" : `В какую доску · задач: ${list.length}`, others.map((b) => ({
+      icon: "▦", label: b.title + (typeof b.count === "number" ? ` · ${b.count}` : ""),
+      fn: () => {
+        const st = readBoard(b.id);
+        if (!st) { toast("Данные доски не найдены", true); return; }
+        const srcTitle = list.length === 1 ? ((col(list[0].column) || {}).title || "") : "";
+        sheet("Колонка в «" + b.title + "»", [
+          { icon: "↺", label: "Автоматически — с тем же названием", fn: () => transferMode(list, b.id, null) },
+          { sep: true },
+          ...st.columns.map((c) => ({ label: c.title, check: !!srcTitle && same(c.title, srcTitle), fn: () => transferMode(list, b.id, c.id) })),
+        ], "Если колонки с таким названием нет — в первую рабочую колонку");
+      },
+    })));
+  }
+  function transferMode(list, bid, cid) {
+    const ids = new Set(list.map((t) => t.id));
+    const deps = list.some((t) => (t.blocked_by || []).some((b) => !ids.has(b))) ||
+      S.tasks.some((t) => !ids.has(t.id) && (t.blocked_by || []).some((b) => ids.has(b)));
+    sheet("Перенести или скопировать?", [
+      { icon: "⇄", label: "Перенести (уйдёт с этой доски)", fn: () => doTransfer(list, bid, cid, false) },
+      { icon: "⧉", label: "Скопировать (останется и здесь)", fn: () => doTransfer(list, bid, cid, true) },
+    ], deps ? "⛔ Связи «ждёт» между досками не работают — при переносе они будут сняты" : "Комментарии переносятся, в копию — нет");
+  }
+  function doTransfer(list, bid, cid, copyMode) {
+    const st = readBoard(bid);
+    if (!st) { toast("Данные доски не найдены", true); return; }
+    const ids = new Set(list.map((t) => t.id));
+    const taken = new Set(st.tasks.map((t) => t.id));
+    const idMap = {};
+    list.forEach((t) => { const nid = !copyMode && !taken.has(t.id) ? t.id : uid(); idMap[t.id] = nid; taken.add(nid); });
+    if (!st.columns.length) st.columns.push({ id: uid(), title: "Задачи", strike: false });
+    const orders = {};
+    let dropped = 0;
+    const added = list.map((t) => {
+      const n = clone(t);
+      n.id = idMap[t.id];
+      const srcTitle = (col(t.column) || {}).title || "";
+      const c = (cid && st.columns.find((x) => x.id === cid)) || st.columns.find((x) => same(x.title, srcTitle)) ||
+        st.columns.find((x) => !x.strike) || st.columns[0];
+      n.column = c.id;
+      n.column_since = nowIso();
+      if (!(c.id in orders)) orders[c.id] = Math.max(-1, ...st.tasks.filter((x) => x.column === c.id).map((x) => x.order || 0)) + 1;
+      n.order = orders[c.id]++;
+      const keep = (t.blocked_by || []).filter((b) => ids.has(b)).map((b) => idMap[b]);
+      dropped += (t.blocked_by || []).length - keep.length;
+      n.blocked_by = keep;
+      n.updated_at = nowIso(); n.updated_by = S.user || "телефон";
+      if (copyMode) { n.created_at = nowIso(); n.comments = []; n.comments_text = ""; delete n.recur_spawned; }
+      if (n.assignee && !st.people.some((p) => same(p, n.assignee))) st.people.push(n.assignee);
+      return n;
+    });
+    if (!copyMode) S.tasks.forEach((x) => { if (!ids.has(x.id)) dropped += (x.blocked_by || []).filter((b) => ids.has(b)).length; });
+    st.tasks.push(...added);
+    const writeTarget = (state) => {
+      localStorage.setItem(BKEY(bid), JSON.stringify(state));
+      const e = IX.boards.find((b) => b.id === bid);
+      if (e) e.count = state.tasks.filter((t) => !t.archived).length;
+      saveIndex();
+    };
+    try { writeTarget(st); } catch (e) { toast("Не удалось: память телефона переполнена", true); return; }
+    const title = (IX.boards.find((b) => b.id === bid) || {}).title || "";
+    const addedIds = new Set(added.map((x) => x.id));
+    change((copyMode ? `Скопировано в «${title}»: ${added.length}` : `Перенесено в «${title}»: ${added.length}`) +
+      (dropped && !copyMode ? ` · снято связей: ${dropped}` : ""), () => {
+      if (copyMode) return;
+      S.tasks = S.tasks.filter((x) => !ids.has(x.id));
+      S.tasks.forEach((x) => { x.blocked_by = (x.blocked_by || []).filter((b) => !ids.has(b)); });
+    }, { onUndo: () => {   // отмена убирает задачи и из той доски
+      const s2 = readBoard(bid);
+      if (s2) { s2.tasks = s2.tasks.filter((x) => !addedIds.has(x.id)); try { writeTarget(s2); } catch (e) { /* ignore */ } }
+    } });
+    if (bulk) exitBulk();
+  }
+
   function actions(t) {
     const items = [];
     if (!t.archived) {
@@ -1612,6 +1955,8 @@ const XLSX = (() => {
       items.push({ sep: true });
       items.push({ icon: "☑", label: "Выбрать несколько", fn: () => enterBulk(t) });
       items.push({ icon: "⧉", label: "Копия", fn: () => duplicate(t) });
+      items.push({ icon: "⇄", label: "В другую доску…", fn: () => transferPick([t]) });
+      if (t.due_date) items.push({ icon: "📅", label: "Добавить в календарь…", fn: () => addToCalendar(t) });
       items.push({ icon: "☆", label: "Сохранить как шаблон", fn: () => saveTemplate(t) });
       items.push({ icon: "🗄", label: "В архив", fn: () => archive(t, true) });
     } else {
@@ -1654,6 +1999,8 @@ const XLSX = (() => {
     sheet("Люди", list.map((p) => {
       const n = S.tasks.filter((t) => same(t.assignee, p)).length;
       return { icon: "👤", label: `${p}${same(p, S.user) ? " (вы)" : ""} · ${n} ${plural(n, "задача", "задачи", "задач")}`, fn: () => sheet(p, [
+        { icon: "📷", label: avaUrl(p) ? "Сменить фото" : "Добавить фото", fn: () => pickPhoto(p) },
+        ...(avaUrl(p) ? [{ icon: "✕", label: "Убрать фото", fn: () => removePhoto(p) }] : []),
         { icon: "✎", label: "Переименовать / объединить…", fn: async () => {
           const v = await prompt("Новое имя", p, "Если такое имя уже есть — люди объединятся");
           if (!v || v === p) return;
@@ -1999,6 +2346,50 @@ const XLSX = (() => {
     const cmF = field("Комментарии", cmBox);
     cmF.appendChild(cmNew);
     if (!isNew) {
+      // Подзадачи
+      const sb = el("div");
+      if (d.parent_id && task(d.parent_id)) {
+        const pl = el("button", "add-link", "↳ Входит в «" + task(d.parent_id).title + "»"); pl.type = "button";
+        pl.addEventListener("click", () => { collect(); closeTop(); setTimeout(() => openEditor(task(d.parent_id)), 0); });
+        sb.appendChild(pl);
+      }
+      const drawKids = () => {
+        $$(".sub-row", sb).forEach((x) => x.remove());
+        kidsOf(t).forEach((k) => {
+          const r = el("div", "dep sub-row" + (isDone(k) ? " ok" : ""));
+          const ck = el("button", "sub-check", isDone(k) ? "✓" : ""); ck.type = "button";
+          ck.addEventListener("click", () => { if (!isDone(k)) complete(k).finally(drawKids); });
+          const tt = el("span", null, k.title);
+          tt.addEventListener("click", () => { collect(); closeTop(); setTimeout(() => openEditor(k), 0); });
+          r.append(ck, tt);
+          sb.insertBefore(r, subIn.parentNode);
+        });
+      };
+      const subWrap = el("div", "cmt-new");
+      const subIn = el("input", "inp"); subIn.placeholder = "+ Подзадача: «Скрипт завтра @Анна»";
+      const subBtn = el("button", null, "+"); subBtn.type = "button";
+      const addK = () => { if (!subIn.value.trim()) return; addSubtask(t, subIn.value); subIn.value = ""; drawKids(); };
+      subBtn.addEventListener("click", addK);
+      subIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addK(); } });
+      subWrap.append(subIn, subBtn);
+      sb.appendChild(subWrap);
+      field("Подзадачи", sb);
+      drawKids();
+      // Время
+      const tb = el("div", "time-row");
+      const drawTime = () => {
+        tb.innerHTML = "";
+        const run = t.timer && t.timer.started_at;
+        const go = el("button", "focus-timer" + (run ? " on" : ""), run ? "⏸ " + fmtDur(runSec(t)) : "▶ Таймер"); go.type = "button";
+        go.addEventListener("click", () => { toggleTimer(t); drawTime(); });
+        const add = el("button", "add-link", "+ вручную"); add.type = "button"; add.style.width = "auto";
+        add.addEventListener("click", async () => { await addTime(t); drawTime(); });
+        tb.append(go, el("b", null, "Всего: " + fmtDur(totSec(t))), add);
+      };
+      drawTime();
+      field("Время", tb);
+    }
+    if (!isNew) {
       const c = col(d.column);
       body.appendChild(el("p", "info", `Создано ${new Date(d.created_at).toLocaleString("ru-RU")}` +
         (d.updated_at ? `, изменено ${new Date(d.updated_at).toLocaleString("ru-RU")}${d.updated_by ? " (" + d.updated_by + ")" : ""}` : "") +
@@ -2010,8 +2401,8 @@ const XLSX = (() => {
       const foot = el("div", "screen-foot");
       const btn = (label, fn, cls) => { const b = el("button", cls || "", label); b.addEventListener("click", () => { collect(); closeTop(); setTimeout(fn, 0); }); foot.appendChild(b); };
       if (!t.archived && !isDone(t)) btn("✓ Выполнено", () => complete(t));
-      if (!t.archived) btn("⧉ Копия", () => duplicate(t));
-      btn(t.archived ? "↩ Вернуть" : "🗄 В архив", () => archive(t, !t.archived));
+      if (!t.archived) btn("⧉", () => duplicate(t));
+      btn(t.archived ? "↩ Вернуть" : "🗄", () => archive(t, !t.archived));
       if (!t.archived) btn("⋯", () => actions(t));
       btn("🗑", () => remove(t), "danger");
       scr.appendChild(foot);
@@ -2063,6 +2454,14 @@ const XLSX = (() => {
       if (isNew) {
         const v = values();
         if (!v.title) { toast("Укажите название", true); title.focus(); return; }
+        const q = parseQuick(v.title, people());   // «Отчёт завтра @Анна #Q4 !!»
+        if (q.changed) {
+          v.title = q.title;
+          if (q.due_date && !v.due_date) v.due_date = q.due_date;
+          if (q.assignee && !v.assignee) v.assignee = people().find((p) => same(p, q.assignee)) || q.assignee;
+          if (q.priority && v.priority === "medium") v.priority = q.priority;
+          q.tags.forEach((g) => { if (!v.tags.some((x) => same(x, g))) v.tags.push(g); });
+        }
         closeTop();
         change(`Задача «${v.title}» создана`, () => {
           const nt = Object.assign(d, v);
@@ -2190,12 +2589,442 @@ const XLSX = (() => {
     toast("Файл сохранён в «Загрузки»: " + name);
   }
 
+  // ---------- Быстрый ввод: «Позвонить клиенту завтра @Анна #продажи !высокий» ----------
+  function parseQuick(text, peopleNames) {
+    let s = " " + String(text || "") + " ";
+    const out = { tags: [] };
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const plus = (n) => { const d = new Date(today); d.setDate(d.getDate() + n); return iso(d); };
+    const cut = (re, fn) => { s = s.replace(re, (...m) => { const r = fn(...m); return r === false ? m[0] : " "; }); };
+    // @Ответственный — сначала известные имена (могут быть из нескольких слов)
+    const names = (peopleNames || []).slice().sort((a, b) => b.length - a.length);
+    for (const n of names) {
+      const i = s.toLowerCase().indexOf("@" + n.toLowerCase());
+      if (i >= 0 && /[\s,.;!?]/.test(s[i + 1 + n.length] || " ")) { out.assignee = n; s = s.slice(0, i) + " " + s.slice(i + 1 + n.length); break; }
+    }
+    if (!out.assignee) cut(/\s@([^\s@#!]+)/, (m, n) => { out.assignee = n; });
+    cut(/\s#([^\s#@!]+)/g, (m, t) => { if (!out.tags.some((x) => x.toLowerCase() === t.toLowerCase())) out.tags.push(t.replace(/_/g, " ")); });
+    const PR = { "!!!": "critical", "!!": "high", "крит": "critical", "критично": "critical", "критичный": "critical", "срочно": "critical",
+      "высокий": "high", "важно": "high", "высокая": "high", "низкий": "low", "низкая": "low", "потом": "low", "средний": "medium" };
+    cut(/\s!(!{0,2})([а-яёa-z]*)(?=\s)/i, (m, ex, w) => { const k = w ? w.toLowerCase() : "!" + ex; const p = PR[k] || (ex === "!!" ? "critical" : ex === "!" ? "high" : null); if (!p) return false; out.priority = p; });
+    const WD = { "пн": 1, "понедельник": 1, "вт": 2, "вторник": 2, "ср": 3, "среда": 3, "среду": 3, "чт": 4, "четверг": 4,
+      "пт": 5, "пятница": 5, "пятницу": 5, "пятнице": 5, "сб": 6, "суббота": 6, "субботу": 6, "вс": 0, "воскресенье": 0 };
+    const nextWd = (w) => { const d = new Date(today); let n = (w - d.getDay() + 7) % 7; if (n === 0) n = 7; d.setDate(d.getDate() + n); return iso(d); };
+    const dateRules = [
+      [/\s(?:до\s|к\s)?сегодня(?=[\s,.])/i, () => plus(0)],
+      [/\s(?:до\s|к\s)?послезавтра(?=[\s,.])/i, () => plus(2)],
+      [/\s(?:до\s|к\s)?завтра(?=[\s,.])/i, () => plus(1)],
+      [/\s(?:в|во|до|к|ко)\s(пн|вт|ср|чт|пт|сб|вс|понедельник[а-я]*|вторник[а-я]*|сред[ау]|четверг[а-я]*|пятниц[аеу]|суббот[ау]|воскресень[ея])(?=[\s,.])/i,
+        (m, w) => { const k = Object.keys(WD).find((x) => w.toLowerCase().startsWith(x.slice(0, 4)) || w.toLowerCase() === x); return k !== undefined ? nextWd(WD[k]) : null; }],
+      [/\sчерез\s(\d+)?\s?(день|дня|дней|неделю|недели|недель|месяц|месяца|месяцев)(?=[\s,.])/i, (m, n, u) => {
+        n = parseInt(n || "1", 10); const d = new Date(today);
+        if (/^нед/i.test(u)) d.setDate(d.getDate() + 7 * n); else if (/^мес/i.test(u)) d.setMonth(d.getMonth() + n); else d.setDate(d.getDate() + n);
+        return iso(d); }],
+      [/\sна\sследующей\sнеделе(?=[\s,.])/i, () => nextWd(1)],
+      [/\s(?:до\s|к\s)?(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?(?=[\s,.])/, (m, d, mo, y) => {
+        let yy = y ? parseInt(y, 10) : today.getFullYear(); if (yy < 100) yy += 2000;
+        const dt = new Date(yy, parseInt(mo, 10) - 1, parseInt(d, 10));
+        if (dt.getDate() !== parseInt(d, 10)) return null;
+        if (!y && dt < today) dt.setFullYear(yy + 1);
+        return iso(dt); }],
+    ];
+    for (const [re, fn] of dateRules) {
+      if (out.due_date) break;
+      cut(re, (...m) => { const v = fn(...m); if (!v) return false; out.due_date = v; });
+    }
+    out.title = s.replace(/\s+/g, " ").trim() || String(text || "").trim();
+    out.changed = !!(out.assignee || out.tags.length || out.priority || out.due_date);
+    return out;
+  }
+  function quickPreview(q, fmt) {
+    const parts = [];
+    if (q.due_date) parts.push("📅 " + fmt(q.due_date));
+    if (q.assignee) parts.push("👤 " + q.assignee);
+    if (q.priority) parts.push("❗ " + ({ low: "низкий", medium: "средний", high: "высокий", critical: "критичный" })[q.priority]);
+    q.tags.forEach((t) => parts.push("#" + t));
+    return parts.join("  ·  ");
+  }
+  // ================= «Люкс»: жесты, корзина, фото, фокус, время, подзадачи =================
+  const REDUCE = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- Жесты карточки: свайп вправо — выполнено, влево — меню; удержать и тянуть — перенос ----------
+  let cardGesture = false;
+  function attachGestures(c, t) {
+    let timer = null, sx = 0, sy = 0, mode = null, ghost = null, target = null, longFired = false;
+    const startDrag = (p) => {
+      mode = "drag";
+      ghost = c.cloneNode(true);
+      ghost.classList.add("drag-ghost");
+      ghost.style.width = c.offsetWidth + "px";
+      document.body.appendChild(ghost);
+      c.classList.add("drag-src");
+      document.body.classList.add("dragging");
+      toast(view === "due" && P().dueMode === "calendar" ? "Отпустите на нужном дне" : "Отпустите на колонке вверху");
+      moveDrag(p);
+    };
+    const moveDrag = (p) => {
+      ghost.style.transform = `translate(${p.clientX - ghost.offsetWidth / 2}px, ${p.clientY - 34}px) rotate(2deg)`;
+      ghost.style.visibility = "hidden";
+      const under = document.elementFromPoint(p.clientX, p.clientY);
+      ghost.style.visibility = "";
+      const tg = under && under.closest("[data-drop-col], [data-drop-day]");
+      if (tg !== target) { if (target) target.classList.remove("drop-over"); target = tg; if (target) target.classList.add("drop-over"); }
+      const tabs = $("#col-tabs");   // у края полосы колонок — прокручиваем её
+      if (tabs && !tabs.hidden) { const r = tabs.getBoundingClientRect(); if (p.clientY < r.bottom + 30) { if (p.clientX < 40) tabs.scrollLeft -= 12; else if (p.clientX > innerWidth - 40) tabs.scrollLeft += 12; } }
+    };
+    const endDrag = () => {
+      if (ghost) ghost.remove();
+      ghost = null;
+      c.classList.remove("drag-src");
+      document.body.classList.remove("dragging");
+      const tg = target;
+      if (target) target.classList.remove("drop-over");
+      target = null;
+      $("#toast").classList.remove("show");
+      if (!tg) return;
+      if (tg.dataset.dropCol) { if (tg.dataset.dropCol !== t.column) moveTo(t, tg.dataset.dropCol); }
+      else if (tg.dataset.dropDay) change(`«${t.title}»: срок ${fmtDate(tg.dataset.dropDay, true)}`, () => { t.due_date = tg.dataset.dropDay; touch(t); });
+    };
+    c.addEventListener("touchstart", (e) => {
+      if (e.touches.length > 1) return;
+      const p = e.touches[0]; sx = p.clientX; sy = p.clientY; mode = null; longFired = false;
+      timer = setTimeout(() => {
+        if (mode) return;
+        longFired = true;
+        navigator.vibrate && navigator.vibrate(15);
+        if (bulk) { toggleSel(t); mode = "done"; return; }
+        mode = "armed";
+        c.classList.add("lifted");
+      }, 450);
+    }, { passive: true });
+    c.addEventListener("touchmove", (e) => {
+      const p = e.touches[0], dx = p.clientX - sx, dy = p.clientY - sy;
+      if (mode === "armed" && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) { if (!t.archived) startDrag(p); else mode = "scroll"; }
+      if (mode === "drag") { e.preventDefault(); moveDrag(p); return; }
+      if (!mode && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+        clearTimeout(timer);
+        mode = P().swipeCards !== "off" && !bulk && !t.archived && Math.abs(dx) > Math.abs(dy) * 1.4 ? "swipe" : "scroll";
+        if (mode === "swipe") c.classList.add("swiping");
+      }
+      if (mode === "swipe") {
+        e.preventDefault();
+        c.style.transform = `translateX(${dx}px)`;
+        c.dataset.sw = dx > 70 ? (isDone(t) ? "" : "done") : dx < -70 ? "menu" : "";
+      }
+    }, { passive: false });
+    c.addEventListener("touchend", (e) => {
+      clearTimeout(timer);
+      const dx = e.changedTouches[0].clientX - sx;
+      c.classList.remove("lifted");
+      cardGesture = mode === "swipe" || mode === "drag" || mode === "armed" || mode === "done";
+      if (mode === "drag") { e.preventDefault(); endDrag(); }
+      else if (mode === "armed") { e.preventDefault(); actions(t); }
+      else if (mode === "done") e.preventDefault();
+      else if (mode === "swipe") {
+        e.preventDefault();
+        c.classList.remove("swiping");
+        delete c.dataset.sw;
+        if (dx > 70 && !isDone(t)) {
+          c.classList.add("swiped"); c.style.transform = "translateX(110%)";
+          setTimeout(() => complete(t).finally(() => render()), REDUCE() ? 0 : 170);
+        } else { c.style.transform = ""; if (dx < -70) actions(t); }
+      }
+      mode = null;
+    });
+    c.addEventListener("touchcancel", () => {
+      clearTimeout(timer);
+      if (mode === "drag") { target = null; endDrag(); }
+      c.style.transform = ""; c.classList.remove("lifted", "swiping"); mode = null;
+    });
+    c.addEventListener("contextmenu", (e) => { e.preventDefault(); if (!longFired) { if (bulk) toggleSel(t); else actions(t); } });
+  }
+
+  // ---------- Удаление: подтверждение и корзина на 30 дней ----------
+  const TRASH_DAYS = 30;
+  function purgeTrash(st) {
+    const lim = new Date(Date.now() - TRASH_DAYS * 86400000).toISOString();
+    st.trash = (st.trash || []).filter((x) => (x.deleted_at || "9") >= lim).slice(0, 300);
+  }
+  function askDelete(t, toArchive) {
+    return new Promise((resolve) => {
+      if (P().confirmDelete === "off") { resolve(true); return; }
+      let done = false;
+      const fin = (v) => { if (done) return; done = true; resolve(v); };
+      const verb = toArchive ? "В архив" : "Удалить";
+      sheet(toArchive ? "Убрать задачу в архив?" : "Удалить задачу?", [
+        { icon: toArchive ? "🗄" : "🗑", label: verb, danger: true, fn: () => fin(true) },
+        { icon: "☑", label: verb + " и больше не спрашивать", fn: () => { P().confirmDelete = "off"; save(); fin(true); } },
+        { icon: "", label: "Отмена", fn: () => fin(false) },
+      ], (toArchive ? `«${t.title}» уйдёт в архив — вернуть можно на вкладке «Архив».` : `«${t.title}» уйдёт в корзину на ${TRASH_DAYS} дней (Архив → Корзина).`) +
+        " Спрашивать снова можно включить в «Обмен → Настройки».");
+      const top = stack[stack.length - 1];
+      const prev = top.onClose;
+      top.onClose = () => { if (prev) prev(); setTimeout(() => fin(false), 10); };
+    });
+  }
+  function restoreFromTrash(x) {
+    change(`«${x.title}» восстановлена`, () => {
+      S.trash = (S.trash || []).filter((y) => y !== x);
+      const t = clone(x);
+      delete t.deleted_at; delete t.deleted_by;
+      if (S.tasks.some((y) => y.id === t.id)) t.id = uid();
+      if (!col(t.column)) t.column = (S.columns.find((c) => !c.strike) || S.columns[0]).id;
+      S.tasks.push(fixTask(t));
+      setColumn(t, t.column, true);
+    });
+  }
+
+  // ---------- Фото людей (хранятся только на этом телефоне) ----------
+  const AVA_KEY = "kanban-mobile-avatars";
+  let AVA = {};
+  try { AVA = JSON.parse(localStorage.getItem(AVA_KEY) || "{}") || {}; } catch (e) { AVA = {}; }
+  const avaUrl = (n) => AVA[String(n || "").trim().toLowerCase()] || null;
+  function pickPhoto(name) {
+    const inp = el("input"); inp.type = "file"; inp.accept = "image/*";
+    inp.addEventListener("change", () => {
+      const f = inp.files[0]; if (!f) return;
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement("canvas"); cv.width = cv.height = 128;
+        const s = Math.min(img.width, img.height);
+        cv.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 128, 128);
+        AVA[name.trim().toLowerCase()] = cv.toDataURL("image/jpeg", 0.8);
+        try { localStorage.setItem(AVA_KEY, JSON.stringify(AVA)); toast("Фото сохранено"); } catch (e) { toast("Не хватает памяти для фото", true); }
+        URL.revokeObjectURL(img.src);
+        render();
+      };
+      img.onerror = () => toast("Не удалось прочитать картинку", true);
+      img.src = URL.createObjectURL(f);
+    });
+    inp.click();
+  }
+  function removePhoto(name) { delete AVA[name.trim().toLowerCase()]; try { localStorage.setItem(AVA_KEY, JSON.stringify(AVA)); } catch (e) { /* ignore */ } render(); }
+
+  // ---------- Учёт времени ----------
+  const fmtDur = (sec) => { sec = Math.max(0, Math.round(sec || 0)); const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+    return h ? `${h} ч${m ? " " + m + " мин" : ""}` : `${m || (sec ? 1 : 0)} мин`; };
+  const runSec = (t) => (t.timer && t.timer.started_at ? Math.max(0, (Date.now() - new Date(t.timer.started_at).getTime()) / 1000) : 0);
+  const totSec = (t) => (t.time_spent || 0) + runSec(t);
+  function stopTimerOf(t) {
+    if (!t.timer || !t.timer.started_at) return 0;
+    const sec = Math.min(16 * 3600, Math.round(runSec(t)));
+    (t.time_log = t.time_log || []).push({ by: t.timer.by || S.user || "телефон", start: t.timer.started_at, end: nowIso(), sec });
+    t.time_log = t.time_log.slice(-200);
+    t.time_spent = (t.time_spent || 0) + sec;
+    t.timer = null;
+    return sec;
+  }
+  function toggleTimer(t) {
+    if (t.timer && t.timer.started_at) {
+      let sec = 0;
+      change(() => `Записано: ${fmtDur(sec)} · всего ${fmtDur(t.time_spent)}`, () => { sec = stopTimerOf(t); touch(t); });
+    } else {
+      change(`⏱ Таймер: «${t.title}»`, () => {
+        S.tasks.forEach((o) => { if (o !== t && o.timer && same(o.timer.by, S.user || "телефон")) stopTimerOf(o); });
+        t.timer = { by: S.user || "телефон", started_at: nowIso() };
+      }, { noUndo: true });
+    }
+  }
+  async function addTime(t) {
+    const v = await prompt("Добавить минут", "30", "Можно с минусом, чтобы убрать");
+    const n = parseFloat(String(v || "").replace(",", "."));
+    if (!n) return;
+    change(`Добавлено ${fmtDur(Math.abs(n * 60))}`, () => {
+      (t.time_log = t.time_log || []).push({ by: S.user || "телефон", start: nowIso(), end: nowIso(), sec: Math.round(n * 60), manual: true });
+      t.time_spent = Math.max(0, (t.time_spent || 0) + Math.round(n * 60));
+    });
+  }
+  setInterval(() => { if (!stack.length && S.tasks.some((t) => t.timer && t.timer.started_at) && (view === "board" || view === "due")) render(); }, 30000);
+
+  // ---------- Подзадачи ----------
+  const kidsOf = (t) => S.tasks.filter((x) => x.parent_id === t.id && !x.archived);
+  function addSubtask(parent, text) {
+    const q = parseQuick(text, people());
+    if (!q.title) return;
+    change(`Подзадача «${q.title}»`, () => {
+      const n = newTask(parent.column);
+      Object.assign(n, { title: q.title, parent_id: parent.id, assignee: q.assignee || parent.assignee || "", due_date: q.due_date || null,
+        tags: q.tags.length ? q.tags : (parent.tags || []).slice(), priority: q.priority || "medium" });
+      S.tasks.push(n);
+      setColumn(n, n.column);
+    });
+  }
+
+  // ---------- Фокус: мои задачи на сегодня ----------
+  function openFocus() {
+    const scr = el("div", "screen focus-screen");
+    const head = el("div", "screen-head");
+    const back = el("button", "icon-btn", "✕"); back.setAttribute("aria-label", "Закрыть");
+    head.append(back, el("h2", null, "🎯 Фокус"));
+    const body = el("div", "screen-body");
+    const draw = () => {
+      body.innerHTML = "";
+      const today = isoDate(today0());
+      const me = (t) => S.user ? same(t.assignee, S.user) : true;
+      const mine = active().filter(me);
+      const open = mine.filter((t) => !isDone(t));
+      const over = open.filter(overdue), tod = open.filter((t) => t.due_date === today);
+      const doing = open.filter((t) => !over.includes(t) && !tod.includes(t) && ((t.timer && t.timer.started_at) || (S.columns[0] && t.column !== S.columns[0].id)));
+      const doneToday = mine.filter((t) => isDone(t) && (t.column_since || "").slice(0, 10) === today);
+      const all = over.length + tod.length + doneToday.length;
+      const top = el("div", "focus-top");
+      const ring = el("div", "focus-ring"); ring.style.setProperty("--p", all ? Math.round(doneToday.length / all * 100) : 0);
+      ring.append(el("b", null, `${doneToday.length}/${all}`), el("small", null, "сегодня"));
+      const ttl = el("div");
+      ttl.append(el("div", "focus-date", new Date().toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" })), el("h1", null, S.user ? S.user.split(" ")[0] : "Мои задачи"));
+      top.append(ttl, ring);
+      body.appendChild(top);
+      if (!S.user) body.appendChild(el("p", "info", "Укажите своё имя в «Обмен → Настройки», чтобы видеть только свои задачи."));
+      const sec = (title, list, cls) => {
+        if (!list.length) return;
+        body.appendChild(el("div", "group-title " + (cls || ""), `${title} · ${list.length}`));
+        list.sort((a, b) => PRIO.indexOf(a.priority) - PRIO.indexOf(b.priority)).forEach((t) => {
+          const r = el("div", "focus-row prio-" + t.priority);
+          const ck = el("button", "focus-check", "✓"); ck.setAttribute("aria-label", "Выполнено: " + t.title);
+          ck.addEventListener("click", () => { r.classList.add("completing"); setTimeout(() => complete(t).finally(draw), REDUCE() ? 0 : 330); });
+          const info = el("div", "focus-info");
+          const tt = el("div", "focus-title", t.title);
+          info.append(tt, el("div", "focus-sub", [(col(t.column) || {}).title, t.due_date ? dueLabel(t) : ""].filter(Boolean).join(" · ")));
+          info.addEventListener("click", () => openEditor(t));
+          const tb = el("button", "focus-timer" + (t.timer && t.timer.started_at ? " on" : ""), t.timer && t.timer.started_at ? "⏸ " + fmtDur(runSec(t)) : "▶");
+          tb.setAttribute("aria-label", t.timer ? "Остановить таймер" : "Запустить таймер");
+          tb.addEventListener("click", () => { toggleTimer(t); draw(); });
+          r.append(ck, info, tb);
+          body.appendChild(r);
+        });
+      };
+      sec("Просрочено", over, "bad");
+      sec("Сегодня", tod);
+      sec("В работе", doing.slice(0, 8));
+      if (!over.length && !tod.length) emptyBox(body, "🎉", doing.length ? "На сегодня всё чисто.\nМожно взяться за задачи «В работе»" : "На сегодня всё чисто");
+      if (doneToday.length) {
+        body.appendChild(el("div", "group-title ok", `Сделано сегодня · ${doneToday.length}`));
+        doneToday.forEach((t) => body.appendChild(el("div", "focus-done", "✓ " + t.title)));
+      }
+    };
+    draw();
+    const iv = setInterval(draw, 30000);
+    back.addEventListener("click", () => closeTop());
+    scr.append(head, body);
+    pushLayer(scr, () => clearInterval(iv));
+  }
+
+  // ---------- Утренняя сводка ----------
+  function morningSummary() {
+    const key = "kanban-mobile-summary", today = isoDate(today0());
+    try { if (localStorage.getItem(key) === today || !S.user || new Date().getHours() < 6) return; localStorage.setItem(key, today); } catch (e) { return; }
+    const mine = active().filter((t) => same(t.assignee, S.user) && !isDone(t));
+    const od = mine.filter(overdue).length, tod = mine.filter((t) => t.due_date === today).length;
+    const h = new Date().getHours();
+    const card = el("div", "summary-card");
+    card.append(el("div", "summary-text", `${h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер"}, ${S.user.split(" ")[0]}! Сегодня: ${tod}` + (od ? `, просрочено: ${od}` : "") + `, в работе: ${mine.length}.`));
+    const go = el("button", null, "🎯 Фокус"); go.addEventListener("click", () => { card.remove(); openFocus(); });
+    const x = el("button", "x", "✕"); x.setAttribute("aria-label", "Закрыть"); x.addEventListener("click", () => card.remove());
+    card.append(go, x);
+    document.body.appendChild(card);
+    setTimeout(() => card.classList.add("show"), 50);
+    setTimeout(() => { card.classList.remove("show"); setTimeout(() => card.remove(), 400); }, 12000);
+  }
+
+  // ---------- Сохранённые фильтры ----------
+  function savedFilters() { return (P().savedFilters = P().savedFilters || []); }
+  async function saveCurrentFilter() {
+    const name = await prompt("Название фильтра", F.tag ? "Проект " + F.tag : F.mine ? "Мои" : "Мой фильтр", "Например, «Мои срочные»");
+    if (!name) return;
+    change(`Фильтр «${name}» сохранён`, () => {
+      P().savedFilters = savedFilters().filter((x) => !same(x.name, name)).concat({ name, f: { q: F.q, mine: F.mine, overdue: F.overdue, tag: F.tag, assignee: F.assignee } });
+    }, { noUndo: true });
+  }
+
+  // ---------- Пустые экраны ----------
+  const ILLU = {
+    board: '<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="8" y="14" width="30" height="62" rx="6" fill="currentColor" opacity=".12"/><rect x="45" y="14" width="30" height="62" rx="6" fill="currentColor" opacity=".12"/><rect x="82" y="14" width="30" height="62" rx="6" fill="currentColor" opacity=".12"/><rect x="13" y="22" width="20" height="12" rx="3" fill="currentColor" opacity=".35"/><rect x="50" y="22" width="20" height="12" rx="3" fill="currentColor" opacity=".35"/><rect x="50" y="38" width="20" height="12" rx="3" fill="currentColor" opacity=".25"/><circle cx="97" cy="46" r="10" fill="none" stroke="currentColor" stroke-width="3" opacity=".5"/><path d="M92 46l4 4 7-8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></svg>',
+    done: '<svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="60" cy="45" r="30" fill="currentColor" opacity=".12"/><path d="M45 46l10 10 20-22" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/><circle cx="22" cy="20" r="3" fill="currentColor" opacity=".4"/><circle cx="98" cy="18" r="4" fill="currentColor" opacity=".3"/><circle cx="100" cy="72" r="3" fill="currentColor" opacity=".4"/></svg>',
+    search: '<svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="52" cy="40" r="22" fill="none" stroke="currentColor" stroke-width="6" opacity=".4"/><path d="M68 56l18 18" stroke="currentColor" stroke-width="7" stroke-linecap="round" opacity=".5"/></svg>',
+    trash: '<svg viewBox="0 0 120 90" aria-hidden="true"><rect x="40" y="26" width="40" height="50" rx="5" fill="currentColor" opacity=".14"/><rect x="34" y="18" width="52" height="8" rx="3" fill="currentColor" opacity=".3"/><path d="M52 36v30M60 36v30M68 36v30" stroke="currentColor" stroke-width="3" opacity=".35"/></svg>',
+  };
+  const ILLU_BY_ICON = { "🔍": "search", "🎉": "done", "📅": "board", "📋": "board", "▦": "board", "🗄": "trash", "🗑": "trash" };
+
+  // ================= Календарь: .ics и Google Календарь =================
+  function icsText(tasks, reminder) {
+    const esc = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+    const enc = new TextEncoder();
+    const fold = (line) => {   // строки не длиннее 75 байт (RFC 5545)
+      if (enc.encode(line).length <= 75) return line;
+      const out = []; let cur = "", n = 0;
+      for (const ch of line) {
+        const b = enc.encode(ch).length;
+        if (n + b > (out.length ? 74 : 75)) { out.push(cur); cur = ""; n = 0; }
+        cur += ch; n += b;
+      }
+      out.push(cur);
+      return out.join("\r\n ");
+    };
+    const d8 = (iso) => iso.replace(/-/g, "");
+    const next = (iso) => { const d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + 1); return isoDate(d); };
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+    const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kanban mobile//RU", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+      "X-WR-CALNAME:" + esc(S.title || "Канбан")];
+    tasks.forEach((t) => {
+      const c = col(t.column) || {};
+      const info = ["Колонка: " + (c.title || "")];
+      if (t.assignee) info.push("Ответственный: " + t.assignee);
+      if (t.priority !== "medium") info.push("Приоритет: " + PRIO_LABEL[t.priority]);
+      if ((t.tags || []).length) info.push("Метки: " + t.tags.join(", "));
+      if (t.description) info.push("", t.description);
+      if ((t.checklist || []).length) info.push("", ...t.checklist.map((i) => (i.done ? "☑ " : "☐ ") + i.text));
+      info.push("", "Доска: " + (S.title || "Канбан"));
+      L.push("BEGIN:VEVENT", "UID:" + t.id + "@kanban", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + d8(t.due_date),
+        "DTEND;VALUE=DATE:" + d8(next(t.due_date)), "SUMMARY:" + esc((c.strike ? "✓ " : "") + t.title),
+        "DESCRIPTION:" + esc(info.join("\n")), "TRANSP:TRANSPARENT");
+      if ((t.tags || []).length) L.push("CATEGORIES:" + t.tags.map(esc).join(","));
+      if (reminder && !c.strike) L.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc(t.title), "TRIGGER:PT9H", "END:VALARM");
+      L.push("END:VEVENT");
+    });
+    L.push("END:VCALENDAR");
+    return L.map(fold).join("\r\n") + "\r\n";
+  }
+  async function exportIcs(tasks, name) {
+    if (!tasks.length) { toast("Нет задач со сроком", true); return; }
+    const blob = new Blob([icsText(tasks, true)], { type: "text/calendar" });
+    try {
+      await deliver(blob, (name || safeName(S.title)) + ".ics");
+      toast(`В календарь: ${tasks.length} ${plural(tasks.length, "задача", "задачи", "задач")}. Откройте файл — календарь предложит добавить`);
+    } catch (e) { toast("Не удалось сохранить файл: " + e.message, true); }
+  }
+  function googleCalUrl(t) {
+    const n = new Date(t.due_date + "T00:00:00"); n.setDate(n.getDate() + 1);
+    const c = col(t.column);
+    const details = [c ? "Колонка: " + c.title : "", t.assignee ? "Ответственный: " + t.assignee : "", t.description || "", "Доска: " + (S.title || "")]
+      .filter(Boolean).join("\n");
+    return "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(t.title) +
+      "&dates=" + t.due_date.replace(/-/g, "") + "/" + isoDate(n).replace(/-/g, "") + "&details=" + encodeURIComponent(details);
+  }
+  function calendarMenu() {
+    const withDue = active().filter((t) => t.due_date);
+    const open = withDue.filter((t) => !isDone(t));
+    const mine = open.filter((t) => S.user && same(t.assignee, S.user));
+    sheet("Экспорт в календарь", [
+      { icon: "📅", label: `Незавершённые со сроком · ${open.length}`, fn: () => exportIcs(open) },
+      { icon: "👤", label: `Только мои · ${mine.length}`, fn: () => (S.user ? exportIcs(mine, safeName(S.title) + "-мои") : toast("Укажите своё имя в настройках", true)) },
+      { icon: "🗓", label: `Все со сроком · ${withDue.length}`, fn: () => exportIcs(withDue) },
+    ], "Файл .ics открывается в Google Календаре, Outlook, календаре iPhone и Android. Напоминание — в 9:00 в день срока");
+  }
+  function addToCalendar(t) {
+    if (!t.due_date) { toast("У задачи нет срока — сначала укажите дату", true); return; }
+    sheet("Добавить в календарь", [
+      { icon: "📅", label: "Файл .ics (любой календарь)", fn: () => exportIcs([t], "задача-" + safeName(t.title)) },
+      { icon: "G", label: "Google Календарь", fn: () => window.open(googleCalUrl(t), "_blank") },
+    ], `«${t.title}» — ${fmtDate(t.due_date, true)}`);
+  }
+
   // ================= JSON: полная копия и файл доски с ПК =================
   const commentsFmt = (list) => (list || []).map((c) => `${c.by || ""} (${(c.at || "").slice(0, 16).replace("T", " ")}): ${c.text || ""}`).join("\n");
   function boardJson() {
     const tasks = S.tasks.map((t) => { const x = clone(t); if (!x.comments_text) delete x.comments_text; return x; });
     return { kind: "kanban-board", app: "kanban-mobile", format: 2, exported_at: nowIso(), exported_by: S.user || "телефон",
-      title: S.title, columns: clone(S.columns), tasks, people: S.people.slice(), templates: clone(S.templates) };
+      title: S.title, columns: clone(S.columns), tasks, people: S.people.slice(), templates: clone(S.templates), settings: clone(S.settings || {}) };
   }
   async function exportJson() {
     const blob = new Blob([JSON.stringify(boardJson(), null, 1)], { type: "application/json" });
@@ -2240,6 +3069,8 @@ const XLSX = (() => {
         .map((c) => ({ id: str(c.id) || uid().slice(0, 12), by: str(c.by), at: str(c.at), text: str(c.text) }));
       ["created_at", "updated_at", "updated_by", "archived_at", "column_since", "comments_text"].forEach((k) => { if (t[k]) p[k] = str(t[k]); });
       if (t.recur_spawned) p.recur_spawned = true;
+      if (t.parent_id) p.parent_id = str(t.parent_id);
+      if (t.time_spent) { p.time_spent = Math.max(0, parseInt(t.time_spent, 10) || 0); p.time_log = Array.isArray(t.time_log) ? t.time_log.slice(-200) : []; }
       parsed.push(p);
     });
     parsed.sort((a, b) => a._order - b._order);   // порядок карточек внутри колонок — как в файле
@@ -2252,6 +3083,7 @@ const XLSX = (() => {
       templates: isObj && Array.isArray(o.templates) ? o.templates.filter((x) => x && x.name) : [],
       people: isObj && Array.isArray(o.people) ? o.people.map(str).filter(Boolean) : [],
       title: isObj && typeof o.title === "string" ? o.title.trim() : "",
+      doneColumn: isObj && o.settings && o.settings.done_column ? String(o.settings.done_column) : "",
     };
   }
   async function readImportFile(file) {
@@ -2388,6 +3220,9 @@ const XLSX = (() => {
           S.columns = fileCols.map((n) => old.find((c) => same(c.title, n)) || { id: uid(), title: n, strike: same(n, DONE_TITLE) });
         }
         if (data.title) S.title = data.title;
+        S.settings = S.settings || {};
+        if (data.doneColumn && S.columns.some((c) => c.id === data.doneColumn)) S.settings.done_column = data.doneColumn;
+        else if (S.settings.done_column && !S.columns.some((c) => c.id === S.settings.done_column)) delete S.settings.done_column;
         if (data.kind === "json") S.templates = clone(data.templates || []);
         plan = parsed.map((p) => ({ p, t: null, diffs: [] }));
       } else {
@@ -2561,6 +3396,7 @@ const XLSX = (() => {
     let x0 = null, y0 = null;
     c.addEventListener("touchstart", (e) => { if (view !== "board" || stack.length) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
     c.addEventListener("touchend", (e) => {
+      if (cardGesture) { cardGesture = false; x0 = null; return; }   // жест уже обработала карточка
       if (x0 === null) return;
       const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
       x0 = null;
@@ -2585,13 +3421,17 @@ const XLSX = (() => {
     nameF.appendChild(inp);
     p.appendChild(nameF);
     const imp = el("button", "big-btn primary", "📥 Загрузить доску с компьютера");
-    const empty = el("button", "big-btn ghost", "Начать с пустой доски");
-    p.append(imp, empty);
+    const tplBtn = el("button", "big-btn ghost", "🧩 Выбрать шаблон доски");
+    tplBtn.style.marginTop = "8px";
+    const empty = el("button", "big-btn ghost", "Начать с обычной доски");
+    empty.style.marginTop = "8px";
+    p.append(imp, tplBtn, empty);
     body.appendChild(p);
     scr.appendChild(body);
     const finish = () => { S.user = inp.value.trim() || S.user; S.welcomed = true; save(); scr.remove(); render(); };
     imp.addEventListener("click", () => { finish(); $("#file").click(); });
     empty.addEventListener("click", finish);
+    tplBtn.addEventListener("click", () => { finish(); newBoardDialog(true); });
     document.body.appendChild(scr);
   }
 
@@ -2600,6 +3440,7 @@ const XLSX = (() => {
   $$("#nav button").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
   $("#fab").addEventListener("click", () => openEditor(null, view === "due" ? { due_date: (P().dueMode === "calendar" && calDay) || addDays(0) } : null));
   $("#btn-undo").addEventListener("click", undo);
+  $("#btn-focus").addEventListener("click", openFocus);
   $("#title").addEventListener("click", openBoards);
   $("#btn-search").addEventListener("click", () => {
     const r = $("#search-row");
@@ -2610,6 +3451,10 @@ const XLSX = (() => {
   $("#btn-filter").addEventListener("click", () => sheet("Фильтры", [
     { icon: "👤", label: "Только мои", check: F.mine, fn: () => { if (!S.user) askName(); else { F.mine = !F.mine; render(); } } },
     { icon: "⏱", label: "Только просроченные", check: F.overdue, fn: () => { F.overdue = !F.overdue; render(); } },
+    { sep: true },
+    ...savedFilters().map((x) => ({ icon: "★", label: x.name, fn: () => { Object.assign(F, x.f); $("#search").value = F.q || ""; $("#search-row").hidden = !F.q; render(); toast("Фильтр «" + x.name + "»"); } })),
+    { icon: "☆", label: "Сохранить текущий фильтр…", fn: saveCurrentFilter },
+    ...(savedFilters().length ? [{ icon: "✕", label: "Удалить сохранённый…", fn: () => sheet("Удалить фильтр", savedFilters().map((x) => ({ icon: "★", label: x.name, danger: true, fn: () => change(null, () => { P().savedFilters = savedFilters().filter((y) => y !== x); }) }))) }] : []),
     { sep: true },
     { icon: "☑", label: "Выбрать несколько задач", fn: () => enterBulk() },
     { sep: true },
@@ -2631,14 +3476,19 @@ const XLSX = (() => {
 
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   render();
-  if (!S.welcomed) welcome();
+  if (!S.welcomed) welcome(); else setTimeout(morningSummary, 1200);
 })();
 
 </script>
 <script>
 // Работа без интернета: после первого открытия страница берётся из кэша телефона.
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-  navigator.serviceWorker.register("sw.js").catch(function () {});
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (r) { r.update(); }).catch(function () {});
+  // Новая версия установилась — один раз перезагружаем страницу, чтобы сразу её показать
+  var hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (hadController && !sessionStorage.getItem("kanban-sw-reloaded")) { sessionStorage.setItem("kanban-sw-reloaded", "1"); location.reload(); }
+  });
 }
 </script>
 </body>
