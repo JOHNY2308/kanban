@@ -393,6 +393,10 @@ body.dragging .col-tabs .chip, body.dragging .cal-day { outline: 2px dashed var(
 .quick-add .inp { background: var(--surface); }
 .quick-preview { font-size: 12.5px; color: var(--primary); padding: 5px 4px 0; }
 .quick-preview:empty { display: none; }
+.at-chips { display: flex; gap: 6px; overflow-x: auto; padding-top: 6px; scrollbar-width: none; }
+.at-chips:empty { display: none; }
+.at-chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.at-chip .avatar { width: 20px; height: 20px; font-size: 9px; }
 .sub-check { width: 26px; height: 26px; border-radius: 7px; border: 2px solid var(--border); background: var(--surface); color: #fff; font-weight: 800; flex: none; }
 .dep.ok .sub-check { background: var(--ok); border-color: var(--ok); }
 .time-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -755,7 +759,7 @@ const XLSX = (() => {
   "use strict";
 
   const KEY = "kanban-mobile-v1";
-  const APP_VERSION = "3.5.2 от 27.11.2026 — без Pyrus";
+  const APP_VERSION = "3.5.3 от 27.11.2026 — подсказка людей после @";
   const DONE_TITLE = "Выполнено";
   const PRIO = ["critical", "high", "medium", "low"];
   const PRIO_LABEL = { low: "Низкий", medium: "Средний", high: "Высокий", critical: "Критичный" };
@@ -1395,7 +1399,9 @@ const XLSX = (() => {
       });
       setTimeout(() => { const x = $(".quick-add input"); if (x) x.focus(); }, 30);
     });
-    qa.append(qi, qp);
+    const qc = el("div", "at-chips");
+    attachAtChips(qi, qc);
+    qa.append(qi, qc, qp);
     container.appendChild(qa);
     const list = el("div", "list");
     const all = colTasks(curCol);
@@ -2373,6 +2379,9 @@ const XLSX = (() => {
       subIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); addK(); } });
       subWrap.append(subIn, subBtn);
       sb.appendChild(subWrap);
+      const subChips = el("div", "at-chips");
+      attachAtChips(subIn, subChips);
+      sb.appendChild(subChips);
       field("Подзадачи", sb);
       drawKids();
       // Время
@@ -2589,6 +2598,44 @@ const XLSX = (() => {
     toast("Файл сохранён в «Загрузки»: " + name);
   }
 
+  // @Ярм, @ярмушевич, @Ярмушевич И.О. → «Ярмушевич И.О.» из списка людей
+  function resolvePerson(tok, names) {
+    const k = (x) => String(x || "").toLowerCase().replace(/ё/g, "е").replace(/[.\s]+/g, " ").trim();
+    const q = k(tok);
+    if (!q) return null;
+    const list = names || [];
+    return list.find((n) => k(n) === q) || list.find((n) => k(n).startsWith(q)) ||
+      list.find((n) => k(n).split(" ").some((w) => w.startsWith(q))) || (q.length >= 3 ? list.find((n) => k(n).includes(q)) : null) || null;
+  }
+  function peopleMatching(q, names) {
+    const k = (x) => String(x || "").toLowerCase().replace(/ё/g, "е").replace(/[.\s]+/g, " ").trim();
+    q = k(q);
+    const score = (n) => { const s = k(n); return !q ? 3 : s === q ? 0 : s.startsWith(q) ? 1 : s.split(" ").some((w) => w.startsWith(q)) ? 2 : s.includes(q) ? 3 : 9; };
+    return (names || []).map((n) => [n, score(n)]).filter((x) => x[1] < 9).sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0], "ru")).map((x) => x[0]);
+  }
+  // Подсказка людей после «@»: ряд кнопок под полем
+  function attachAtChips(input, box) {
+    const upd = () => {
+      box.innerHTML = "";
+      const m = input.value.slice(0, input.selectionStart).match(/(^|\s)@([^\s@#!]{0,30})$/);
+      if (!m) return;
+      peopleMatching(m[2], people()).slice(0, 6).forEach((n) => {
+        const b = el("button", "chip at-chip"); b.type = "button";
+        b.append(avatar(n), el("span", null, n));
+        b.addEventListener("mousedown", (e) => e.preventDefault());
+        b.addEventListener("click", () => {
+          const pos = input.selectionStart, start = pos - m[2].length - 1;
+          input.value = input.value.slice(0, start) + "@" + n + " " + input.value.slice(pos);
+          const np = start + n.length + 2;
+          input.focus(); input.setSelectionRange(np, np);
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        box.appendChild(b);
+      });
+    };
+    input.addEventListener("input", upd);
+    input.addEventListener("blur", () => setTimeout(() => { box.innerHTML = ""; }, 200));
+  }
   // ---------- Быстрый ввод: «Позвонить клиенту завтра @Анна #продажи !высокий» ----------
   function parseQuick(text, peopleNames) {
     let s = " " + String(text || "") + " ";
@@ -2603,7 +2650,7 @@ const XLSX = (() => {
       const i = s.toLowerCase().indexOf("@" + n.toLowerCase());
       if (i >= 0 && /[\s,.;!?]/.test(s[i + 1 + n.length] || " ")) { out.assignee = n; s = s.slice(0, i) + " " + s.slice(i + 1 + n.length); break; }
     }
-    if (!out.assignee) cut(/\s@([^\s@#!]+)/, (m, n) => { out.assignee = n; });
+    if (!out.assignee) cut(/\s@([^\s@#!]+)/, (m, n) => { out.assignee = resolvePerson(n, names) || n; });
     cut(/\s#([^\s#@!]+)/g, (m, t) => { if (!out.tags.some((x) => x.toLowerCase() === t.toLowerCase())) out.tags.push(t.replace(/_/g, " ")); });
     const PR = { "!!!": "critical", "!!": "high", "крит": "critical", "критично": "critical", "критичный": "critical", "срочно": "critical",
       "высокий": "high", "важно": "high", "высокая": "high", "низкий": "low", "низкая": "low", "потом": "low", "средний": "medium" };
