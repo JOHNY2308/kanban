@@ -760,7 +760,7 @@ const XLSX = (() => {
   "use strict";
 
   const KEY = "kanban-mobile-v1";
-  const APP_VERSION = "3.8.0 mobile preview";
+  const APP_VERSION = "3.8.4 mobile preview";
   const DONE_TITLE = "Выполнено";
   const PRIO = ["critical", "high", "medium", "low"];
   const PRIO_LABEL = { low: "Низкий", medium: "Средний", high: "Высокий", critical: "Критичный" };
@@ -1644,6 +1644,7 @@ const XLSX = (() => {
     jsBtn.style.marginTop = "8px";
     jsBtn.addEventListener("click", exportJson);
     ex.append(exBtn, jsBtn);
+    const allBtn=el("button","big-btn ghost","Excel — все доски");allBtn.onclick=exportAll382;ex.append(allBtn);const backupBtn=el("button","big-btn ghost","Скачать резервную копию общего импорта");backupBtn.onclick=exportBackup382;ex.append(backupBtn);
     const calBtn = el("button", "big-btn ghost", "📅 Экспорт в календарь (.ics)");
     calBtn.style.marginTop = "8px";
     calBtn.addEventListener("click", calendarMenu);
@@ -2558,6 +2559,64 @@ const XLSX = (() => {
   // ================= Экспорт в Excel =================
   function checklistText(t) { return (t.checklist || []).map((i) => (i.done ? "[x] " : "[ ] ") + i.text).join("\n"); }
 
+
+  async function exportAll382() {
+    try {
+      const rows = [["Доска","ID доски","Версия",...EXPORT_HEADERS]];
+      for(const b of IX.boards){const st=readBoard(b.id); if(!st) throw Error("Не удалось прочитать "+b.title);
+        for(const t of st.tasks) rows.push([st.title,b.id,t.version||1,st.columns.find(c=>c.id===t.column)?.title||"",t.title,t.description||"",t.assignee||"",PRIO_LABEL[t.priority]||"",t.due_date||"",(t.tags||[]).join(", "),checklistText(t),(t.links||[]).join("\n"),[commentsFmt(t.comments),t.comments_text||""].filter(Boolean).join("\n"),t.archived?"да":"",t.created_at||"",t.updated_at||"",t.updated_by||"",t.id,t.assigned_date||"",t.assigner||""]);
+      }
+      await deliver(await XLSX.write([{name:"Задачи",header:true,rows,hidden:[1,2,17]}]),"all-boards.xlsx");
+    } catch(e){toast(e.message,true);}
+  }
+  function planAll382(data,replace,addOnly=false){
+    const states=IX.boards.map(b=>{const st=readBoard(b.id);if(!st)throw Error("Не удалось прочитать "+b.title);return clone(st);});
+    const originals=states.flatMap(st=>st.tasks.map(t=>({st,t:clone(t)})));
+    const before=new Map(states.map(st=>[st.boardId,st.tasks.length]));
+    const seen=new Set(); let moved=0,added=0;
+    if(!data.parsed.length)throw Error("В файле нет задач для распределения");
+    const importedCols=new Map();
+    if(replace) states.forEach(st=>st.tasks=[]);
+    for(const p of data.parsed){
+      let matches=states.filter(st=>same(st.title,p._board));
+      if(matches.length>1){matches=matches.filter(st=>st.boardId===p._hint);if(matches.length!==1)throw Error("Неоднозначная доска: "+p._board);}
+      if(!p._board||!p.column)throw Error("Укажите доску и колонку: "+p.title);
+      let st=matches[0];if(!st){st=fixState(defaultState());st.columns=[];st.boardId="b"+uid();st.title=p._board;states.push(st);}
+      if(!importedCols.has(st))importedCols.set(st,new Set());
+      let candidates=p._id?originals.filter(x=>x.t.id===p._id):[];
+      if(candidates.length>1){candidates=candidates.filter(x=>x.st.boardId===p._hint);if(candidates.length!==1)throw Error("Неоднозначный ID: "+p._id);}
+      const old=candidates[0]; const key=old?old.st.boardId+":"+old.t.id:p._id;
+      if(key&&seen.has(key))throw Error("Повтор ID: "+p._id);if(key)seen.add(key);
+      if(old&&addOnly)continue;
+      if(old){old.st.tasks=old.st.tasks.filter(t=>t.id!==old.t.id);if(old.st!==st)moved++;}else added++;
+      let c=st.columns.find(c=>same(c.title,p.column||""));if(!c){if(p.column){c={id:uid(),title:p.column,strike:same(p.column,DONE_TITLE)};st.columns.push(c);}else throw Error("Не указана колонка");}
+      importedCols.get(st).add(c.id);
+      const row={...p};delete row._board;delete row._hint;delete row._id;delete row.column;
+      if(old&&row.comments_text!==undefined){const known=commentsFmt(old.t.comments);if(known&&row.comments_text.startsWith(known))row.comments_text=row.comments_text.slice(known.length).replace(/^\n/,"");}
+      const t=fixTask(Object.assign(old?clone(old.t):newTask(c.id),row,{id:p._id||uid(),column:c.id}));
+      if(st.tasks.some(x=>x.id===t.id))throw Error("Повтор ID на доске "+st.title);
+      if(t.archived&&!t.archived_at)t.archived_at=nowIso();if(!t.archived)t.archived_at=null;
+      st.tasks.push(t);st.lastImport=nowIso();if(t.assignee&&!st.people.some(n=>same(n,t.assignee)))st.people.push(t.assignee);
+    }
+    if(replace)for(const [st,ids] of importedCols){st.columns=st.columns.filter(c=>ids.has(c.id));if(st.settings.done_column&&!ids.has(st.settings.done_column))delete st.settings.done_column;}
+    return {states,before,moved,added};
+  }
+  async function importAll382(data,mode){
+    const replace=mode==="replace";
+    try{
+      const plan=planAll382(data,replace,mode==="add");
+      const msg=plan.states.map(st=>`${st.title}: ${plan.before.get(st.boardId)||0} → ${st.tasks.length}`).join("\n");
+      if(!await confirmBox("Подтвердить общий импорт",msg+`\nНовых: ${plan.added}, перемещено: ${plan.moved}.`+(replace?"\nВсе отсутствующие задачи будут удалены, включая доски вне файла.":""),replace?"Заменить всё":"Обновить"))return;
+      const keys=[KEY,IDX,...new Set([...IX.boards.map(b=>BKEY(b.id)),...plan.states.map(st=>BKEY(st.boardId))])];
+      const backup=Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]));
+      localStorage.setItem("kanban-mobile-all-backup",JSON.stringify(backup));
+      const next=plan.states.find(st=>st.boardId===S.boardId);const ix={current:next.boardId,boards:plan.states.map(st=>({id:st.boardId,title:st.title,count:st.tasks.filter(t=>!t.archived).length}))};
+      try{for(const st of plan.states)if(st!==next)localStorage.setItem(BKEY(st.boardId),JSON.stringify(st));localStorage.setItem(KEY,JSON.stringify(next));localStorage.setItem(IDX,JSON.stringify(ix));}catch(e){for(const k of keys){try{backup[k]===null?localStorage.removeItem(k):localStorage.setItem(k,backup[k]);}catch(_){}}throw Error("Не удалось сохранить импорт; резервная копия сохранена");}
+      S=next;IX=ix;resetBoardUi();render();toast("Общий импорт завершён");
+    }catch(e){toast(e.message,true);}
+  }
+  async function exportBackup382(){const raw=localStorage.getItem("kanban-mobile-all-backup");if(!raw){toast("Резервной копии пока нет",true);return;}await deliver(new Blob([raw],{type:"application/json"}),"all-boards-backup.json");}
+
   async function exportXlsx() {
     const order = Object.fromEntries(S.columns.map((c, i) => [c.id, i]));
     const tasks = S.tasks.slice().sort((a, b) => (a.archived - b.archived) || ((order[a.column] ?? 999) - (order[b.column] ?? 999)) || (a.order || 0) - (b.order || 0));
@@ -3127,7 +3186,7 @@ const XLSX = (() => {
     tasks.forEach((t) => {
       if (!t || typeof t !== "object") return;
       const title = str(t.title || t.name).replace(/\s+/g, " ").trim();
-      if (!title) return;
+      if (!title) {if(boardIdx>=0)throw Error("Строка без заголовка задачи");return;}
       const p = { title: title.slice(0, 200), _id: str(t.id), _order: typeof t.order === "number" ? t.order : 0 };
       p.column = colTitle(t.column);
       p.description = str(t.description).trim();
@@ -3205,7 +3264,7 @@ const XLSX = (() => {
     const rows = (book[name] || []).filter((r) => r.some((c) => String(c).trim()));
     if (rows.length < 1) throw new Error("В файле нет задач");
     const header = rows[0].map((h) => norm(h));
-    if(header.includes("id доски")) throw new Error("Общий Excel ПК пока не поддерживается: выгрузите отдельную доску");
+    const boardIdx=header.indexOf("доска"), hintIdx=header.indexOf("id доски");
     const idx = {};
     Object.entries(FIELD_ALIASES).forEach(([f, names]) => { const i = header.findIndex((h) => names.includes(h)); if (i >= 0) idx[f] = i; });
     if (idx.title === undefined) throw new Error("Не найден столбец с названием задачи (Заголовок / Название / Задача)");
@@ -3214,8 +3273,9 @@ const XLSX = (() => {
     const parsed = [];
     rows.slice(1).forEach((r) => {
       const title = cell(r, "title").trim();
-      if (!title) return;
+      if (!title) {if(boardIdx>=0)throw Error("Строка без заголовка задачи");return;}
       const p = { title: title.slice(0, 200), _id: cell(r, "id").trim() };
+      if(boardIdx>=0){p._board=String(r[boardIdx]??"").trim();p._hint=String(r[hintIdx]??"").trim();if(!p._board)throw Error("Укажите название доски");}
       if (fields.has("column")) p.column = cell(r, "column").trim();
       if (fields.has("description")) p.description = cell(r, "description").trim();
       if (fields.has("assigned_date")) p.assigned_date = parseDate(cell(r,"assigned_date"));
@@ -3225,11 +3285,12 @@ const XLSX = (() => {
       if (fields.has("due_date")) p.due_date = parseDate(cell(r, "due_date"));
       if (fields.has("tags")) p.tags = cleanTags(cell(r, "tags"));
       if (fields.has("links")) p.links = cell(r, "links").split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
-      if (fields.has("checklist")) { const cl = parseChecklist(cell(r, "checklist")); if (cl) p.checklist = cl; }
+      if (fields.has("checklist")) { const cl = parseChecklist(cell(r, "checklist")); if (cl || boardIdx>=0) p.checklist = cl || []; }
       if (fields.has("archived")) p.archived = ["да", "yes", "1", "true", "+"].includes(norm(cell(r, "archived")));
       if (idx.comments !== undefined) p.comments_text = cell(r, "comments").trim();
       parsed.push(p);
     });
+    if(boardIdx>=0)return {all:true,parsed};
     // Колонки файла: сначала с листа «Сводка» (там и пустые), затем из строк
     const fileCols = [];
     const sum = book["Сводка"];
@@ -3316,7 +3377,7 @@ const XLSX = (() => {
       }
       (data.people || []).forEach((n) => { if (!S.people.some((x) => same(x, n))) S.people.push(n); });
       plan.forEach(({ p, t, diffs }) => {
-        const row = Object.assign({}, p);
+        const row = Object.assign({}, p); delete row._board; delete row._hint;
         const id = row._id; delete row._id; delete row._order;
         const colName = row.column; delete row.column;
         if (!t) {
@@ -3354,12 +3415,16 @@ const XLSX = (() => {
     let data;
     try { data = await readImportFile(file); }
     catch (e) { toast(e.message || "Не удалось прочитать файл", true); return; }
+    if(data.all){
+      data.fileCols=[...new Set(data.parsed.map(p=>p.column).filter(Boolean))];
+      data.title="";
+    }
     saveIndex();
     const fileTitle = (data.title || nameFromFile(file.name) || "Новая доска").slice(0, 80);
     // Куда по умолчанию: доска с тем же названием → пустая открытая → новая (если у файла есть имя доски) → открытая
     const guess = data.title || nameFromFile(file.name);
     const byTitle = guess ? IX.boards.find((b) => same(b.title, guess)) : null;
-    let target = byTitle ? byTitle.id : !S.tasks.length ? S.boardId : guess ? "new" : S.boardId;
+    let target = data.all ? "all" : byTitle ? byTitle.id : !S.tasks.length ? S.boardId : guess ? "new" : S.boardId;
     let newName = fileTitle;
 
     const scr = el("div", "screen");
@@ -3373,6 +3438,7 @@ const XLSX = (() => {
       const wf = el("div", "f");
       wf.appendChild(el("label", null, "Куда загрузить"));
       const sel = el("select");
+      if(data.all)sel.appendChild(new Option("Распределить по всем доскам", "all"));
       IX.boards.forEach((b) => sel.appendChild(new Option("▦ " + b.title + (b.id === S.boardId ? " (открыта)" : ""), b.id)));
       sel.appendChild(new Option("＋ Новая доска", "new"));
       sel.value = target;
@@ -3385,6 +3451,13 @@ const XLSX = (() => {
       }
       body.appendChild(wf);
 
+      if(target==="all"){
+        body.append(el("p","info",`Задач в файле: ${data.parsed.length}. Распределение по названиям досок и колонок.`));
+        for(const [mode,label] of [["update","Добавить и обновить"],["add","Только добавить новые"],["replace","Заменить всё"]]){
+          const btn=el("button","big-btn ghost",label);btn.onclick=()=>{closeTop();importAll382(data,mode);};body.append(btn);
+        }
+        return;
+      }
       // Сверка — с выбранной доской
       const st = target === "new" ? null : readBoard(target);
       let plan, missing, newCols, curCount, tplNew;
@@ -3450,6 +3523,7 @@ const XLSX = (() => {
       body.appendChild(go);
       body.appendChild(el("p", "info", "Сразу после импорта его можно отменить кнопкой «Отменить» или ↶ вверху."));
       go.addEventListener("click", () => {
+        if((data.all || (!st && data.kind!=="json")) && data.parsed.some(p=>!p.column)){toast("Укажите колонку для каждой задачи",true);return;}
         const mode = st ? (($('input[name="imode"]:checked', body) || {}).value || "update") : "replace";
         closeTop();
         if (!st) {
@@ -3461,7 +3535,7 @@ const XLSX = (() => {
           if (target !== S.boardId && !switchBoard(target, true)) return;
           const keepTitle = S.title;
           applyImport(data, mode, file.name);
-          if (S.title !== keepTitle && IX.boards.some((b) => b.id !== S.boardId && same(b.title, S.title))) { S.title = keepTitle; save(); render(); }
+          if (S.title !== keepTitle) { S.title = keepTitle; save(); render(); }
         }
         setView("board");
       });
