@@ -428,6 +428,7 @@ body.dragging .col-tabs .chip, body.dragging .cal-day { outline: 2px dashed var(
 .summary-card button.x { background: none; color: var(--muted); padding: 0 6px; }
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .card, .card.anim-in, .card.completing, .focus-row.completing, .summary-card { animation: none !important; transition: none !important; } }
+ .mobile38-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}.contact38{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;border:0;border-radius:6px;background:transparent;color:inherit}.contact38:hover,.contact38:active{background:rgba(128,128,128,.2)}.contact38 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.mini38 .card{padding:7px 32px 7px 9px}.mini38 .c-desc,.mini38 .c-tags,.mini38 .progress{display:none}.mini38 .c-title{font-size:13px}.mini38 .c-meta{font-size:11px;gap:4px}.mobile38-scroll{overflow:auto;max-height:65vh}.mobile38-grid{border-collapse:collapse;min-width:760px;font-size:13px}.mobile38-grid td,.mobile38-grid th{padding:10px;border:1px solid rgba(128,128,128,.3);max-width:230px;overflow-wrap:anywhere}.mobile38-grid th{position:sticky;top:0;background:var(--bg,#eee)}
 </style>
 </head>
 <body>
@@ -759,14 +760,16 @@ const XLSX = (() => {
   "use strict";
 
   const KEY = "kanban-mobile-v1";
-  const APP_VERSION = "3.5.3 от 27.11.2026 — подсказка людей после @";
+  const APP_VERSION = "3.8.0 mobile preview";
   const DONE_TITLE = "Выполнено";
   const PRIO = ["critical", "high", "medium", "low"];
   const PRIO_LABEL = { low: "Низкий", medium: "Средний", high: "Высокий", critical: "Критичный" };
   const PRIO_ALIASES = { "низкий": "low", "средний": "medium", "высокий": "high", "критичный": "critical", "критический": "critical", low: "low", medium: "medium", high: "high", critical: "critical" };
   const EXPORT_HEADERS = ["Колонка", "Заголовок", "Описание", "Ответственный", "Приоритет", "Срок", "Метки",
-    "Чек-лист", "Ссылки", "Комментарии", "В архиве", "Создано", "Изменено", "Кем изменено", "ID"];
+    "Чек-лист", "Ссылки", "Комментарии", "В архиве", "Создано", "Изменено", "Кем изменено", "ID", "От (дата)", "От кого"];
   const FIELD_ALIASES = {
+    assigned_date: ["от (дата)", "дата постановки", "assigned_date"],
+    assigner: ["от кого", "постановщик", "assigner"],
     id: ["id", "ид"],
     column: ["колонка", "статус", "этап", "категория", "column", "status", "stage"],
     title: ["заголовок", "название", "задача", "проект", "title", "name", "task"],
@@ -780,7 +783,7 @@ const XLSX = (() => {
     comments: ["комментарии", "comments"],
     archived: ["в архиве", "архив", "archived"],
   };
-  const FIELD_LABELS = { column: "колонка", description: "описание", assignee: "ответственный", priority: "приоритет",
+  const FIELD_LABELS = { assigned_date: "дата постановки", assigner: "постановщик", column: "колонка", description: "описание", assignee: "ответственный", priority: "приоритет",
     due_date: "срок", tags: "метки", checklist: "чек-лист", links: "ссылки", archived: "архив",
     cover: "обложка", recurrence: "повтор", blocked_by: "зависимости", comments: "комментарии" };
   const RECURRENCE = { daily: "каждый день", weekdays: "по будням", weekly: "каждую неделю", biweekly: "раз в две недели", monthly: "каждый месяц",
@@ -838,6 +841,7 @@ const XLSX = (() => {
   }
   // Приводим данные к текущему формату (старые сохранения, импорт)
   function fixTask(t) {
+    t.assigned_date = t.assigned_date || (t.created_at || "").slice(0,10); t.assigner = t.assigner || "";
     t.tags = t.tags || []; t.checklist = t.checklist || []; t.links = t.links || [];
     t.comments = Array.isArray(t.comments) ? t.comments : [];
     t.blocked_by = Array.isArray(t.blocked_by) ? t.blocked_by : [];
@@ -1045,6 +1049,7 @@ const XLSX = (() => {
       label: b.title + (typeof b.count === "number" ? ` · ${b.count}` : ""),
       fn: () => switchBoard(b.id),
     }));
+    items.unshift({icon:"▦",label:"Все доски — задачи",fn:()=>openAll38(false)});
     items.push({ sep: true });
     items.push({ icon: "+", label: "Новая доска (шаблоны)…", fn: () => newBoardDialog(false) });
     items.push({ icon: "📥", label: "Загрузить файл с ПК…", fn: () => $("#file").click() });
@@ -1130,7 +1135,7 @@ const XLSX = (() => {
     return c;
   }
   function newTask(cid) {
-    return { id: uid(), title: "", description: "", column: cid, priority: "medium", due_date: null, tags: [], assignee: "",
+    return { assigned_date: isoDate(today0()), assigner: S.user || "", id: uid(), title: "", description: "", column: cid, priority: "medium", due_date: null, tags: [], assignee: "",
       checklist: [], links: [], comments: [], comments_text: "", archived: false, archived_at: null,
       recurrence: "", blocked_by: [], cover: "",
       created_at: nowIso(), updated_at: nowIso(), updated_by: S.user || "телефон", order: 0, column_since: nowIso() };
@@ -1193,7 +1198,7 @@ const XLSX = (() => {
     root.dataset.density = P().density;
   }
   function render() {
-    applyLook();
+    applyLook(); document.documentElement.classList.toggle("mini38",P().density==="mini");
     $("#title").textContent = "";
     $("#title").appendChild(el("span", "t", S.title || "Канбан"));
     $("#title").appendChild(el("span", "caret", IX.boards.length > 1 ? `доски: ${IX.boards.length} ▾` : "доски ▾"));
@@ -1315,7 +1320,10 @@ const XLSX = (() => {
     else if (t.time_spent) meta.appendChild(el("span", "badge-i", "⏱ " + fmtDur(t.time_spent)));
     const nc = commentCount(t);
     if (nc) meta.appendChild(el("span", null, "💬 " + ((t.comments || []).length || "")));
+    if(P().showAssigned!==false && t.assigned_date) meta.appendChild(el("span",null,"От "+fmtDate(t.assigned_date)+" · "+Math.max(0,Math.round((today0()-new Date(t.assigned_date+"T00:00:00"))/86400000))+" дн."));
+    if(P().showAssigner!==false && t.assigner) meta.appendChild(el("span",null,"От кого: "+t.assigner));
     if (meta.children.length) c.appendChild(meta);
+    if(!bulk && !t.archived && P().quick38){const bar=el("div","mobile38-actions");bar.append(contactButton(()=>t.assignee,"mail",t),contactButton(()=>t.assignee,"teams",t));c.appendChild(bar);}
 
     if (bulk) {
       c.appendChild(el("span", "sel-mark", sel.has(t.id) ? "✓" : ""));
@@ -1405,7 +1413,7 @@ const XLSX = (() => {
     container.appendChild(qa);
     const list = el("div", "list");
     const all = colTasks(curCol);
-    const vis = all.filter(matches);
+    const vis = all.filter(matches); if(P().sort38) vis.sort((a,b)=>PRIO.indexOf(a.priority)-PRIO.indexOf(b.priority)||(a.due_date||"9999").localeCompare(b.due_date||"9999"));
     vis.forEach((t) => list.appendChild(card(t)));
     if (!vis.length) emptyBox(list, all.length ? "🔍" : "📋", all.length ? "Нет задач под фильтр" : "Здесь пока пусто.\nНажмите «+», чтобы добавить задачу.");
     container.appendChild(list);
@@ -1685,7 +1693,14 @@ const XLSX = (() => {
       if (!S.user) { toast("Сначала укажите своё имя", true); return; }
       sheet("Моё фото", [{ icon: "📷", label: "Выбрать фото", fn: () => pickPhoto(S.user) }, ...(avaUrl(S.user) ? [{ icon: "✕", label: "Убрать фото", fn: () => removePhoto(S.user) }] : [])], "Хранится только на этом телефоне");
     });
-    row(look, "Плотность карточек", P().density === "compact" ? "компактно" : "обычно", () => setPref("density", P().density === "compact" ? "normal" : "compact"));
+    row(look,"Плотность карточек",P().density,()=>sheet("Плотность",[["normal","Обычная"],["compact","Компактная"],["mini","Мини"]].map(([v,label])=>({label,check:P().density===v,fn:()=>setPref("density",v)}))));
+    row(look,"Быстрые действия 3.8",P().quick38?"вкл":"выкл",()=>setPref("quick38",!P().quick38));
+    row(look,"Дата и возраст",P().showAssigned!==false?"вкл":"выкл",()=>setPref("showAssigned",P().showAssigned===false));
+    row(look,"Постановщик",P().showAssigner!==false?"вкл":"выкл",()=>setPref("showAssigner",P().showAssigner===false));
+    row(look,"Сортировка по приоритету",P().sort38?"вкл":"выкл",()=>setPref("sort38",!P().sort38));
+    row(look,"Фокус по всем доскам",P().focus38?"вкл":"выкл",()=>setPref("focus38",!P().focus38));
+    row(look,"Таблица задач 3.8","открыть",()=>openAll38(false,true));
+    row(look,"Шаблон письма","настроить",mailSettings38);
     row(look, "Нажатие на ответственного", P().tapAssignee === "edit" ? "изменить" : "фильтр", () => sheet("Нажатие на ответственного в карточке", [
       { label: "Показать только его задачи (фильтр)", check: P().tapAssignee !== "edit", fn: () => setPref("tapAssignee", "filter") },
       { label: "Сменить ответственного", check: P().tapAssignee === "edit", fn: () => setPref("tapAssignee", "edit") },
@@ -1948,7 +1963,7 @@ const XLSX = (() => {
   }
 
   function actions(t) {
-    const items = [];
+    const items = [{icon:"✉",label:"Почта",fn:()=>contact38(t.assignee,"mail",t)},{icon:"➤",label:"Teams",fn:()=>contact38(t.assignee,"teams",t)}];
     if (!t.archived) {
       if (!isDone(t)) items.push({ icon: "✓", label: "Выполнено", fn: () => complete(t) });
       items.push({ icon: "➜", label: "Перенести в…", fn: () => sheet("Перенести в", S.columns.map((c) => ({ label: c.title, check: c.id === t.column, fn: () => moveTo(t, c.id) }))) });
@@ -2005,6 +2020,7 @@ const XLSX = (() => {
     sheet("Люди", list.map((p) => {
       const n = S.tasks.filter((t) => same(t.assignee, p)).length;
       return { icon: "👤", label: `${p}${same(p, S.user) ? " (вы)" : ""} · ${n} ${plural(n, "задача", "задачи", "задач")}`, fn: () => sheet(p, [
+        {icon:"✉",label:"Почта",fn:()=>contact38(p,"mail")},{icon:"➤",label:"Teams",fn:()=>contact38(p,"teams")},{icon:"✎",label:"Изменить e-mail",fn:()=>email38(p,true)},{icon:"✉",label:"Письмо по задачам",fn:()=>digest38(p)},
         { icon: "📷", label: avaUrl(p) ? "Сменить фото" : "Добавить фото", fn: () => pickPhoto(p) },
         ...(avaUrl(p) ? [{ icon: "✕", label: "Убрать фото", fn: () => removePhoto(p) }] : []),
         { icon: "✎", label: "Переименовать / объединить…", fn: async () => {
@@ -2179,6 +2195,9 @@ const XLSX = (() => {
     who.addEventListener("input", drawWho);
     drawWho();
 
+    const assigned = el("input", "inp"); assigned.type="date"; assigned.value=d.assigned_date || (d.created_at||"").slice(0,10); field("От",assigned);
+    const assigner = el("input","inp"); assigner.value=d.assigner||""; field("От кого",assigner);
+    const contactRow=el("div","mobile38-actions"); contactRow.append(contactButton(()=>who.value,"mail",d),contactButton(()=>who.value,"teams",d)); body.appendChild(contactRow);
     // Приоритет
     const seg = el("div", "seg");
     let prio = d.priority || "medium";
@@ -2425,7 +2444,7 @@ const XLSX = (() => {
       return {
         title: title.value.replace(/\s+/g, " ").trim(),
         column: colSel.value,
-        assignee: m || who.value.trim(),
+        assignee: m || who.value.trim(), assigned_date: assigned.value, assigner: assigner.value.trim(),
         priority: prio,
         due_date: due.value || null,
         tags: tags.slice(),
@@ -2445,7 +2464,7 @@ const XLSX = (() => {
       saved = true;
       const v = values();
       if (!v.title) v.title = t.title;
-      const changed = ["title", "assignee", "priority", "due_date", "description"].some((k) => (t[k] || "") !== (v[k] || "")) ||
+      const changed = ["title", "assignee", "priority", "due_date", "description", "assigned_date", "assigner"].some((k) => (t[k] || "") !== (v[k] || "")) ||
         JSON.stringify(t.tags || []) !== JSON.stringify(v.tags) || JSON.stringify(t.checklist || []) !== JSON.stringify(v.checklist) ||
         JSON.stringify(t.links || []) !== JSON.stringify(v.links) || t.column !== v.column ||
         (t.recurrence || "") !== v.recurrence || (t.cover || "") !== v.cover ||
@@ -2547,7 +2566,7 @@ const XLSX = (() => {
       (col(t.column) || {}).title || "", t.title, t.description || "", t.assignee || "", PRIO_LABEL[t.priority] || "",
       t.due_date ? { date: t.due_date } : "", (t.tags || []).join(", "), checklistText(t), (t.links || []).join("\n"),
       [commentsFmt(t.comments), t.comments_text || ""].filter(Boolean).join("\n"), t.archived ? "да" : "", (t.created_at || "").replace("T", " "), (t.updated_at || "").replace("T", " "),
-      t.updated_by || "", t.id,
+      t.updated_by || "", t.id, t.assigned_date || "", t.assigner || "",
     ]));
     const summary = [["Колонка", "Задач"]];
     S.columns.forEach((c) => summary.push([c.title, colTasks(c.id).length]));
@@ -2899,7 +2918,18 @@ const XLSX = (() => {
   }
 
   // ---------- Фокус: мои задачи на сегодня ----------
+
+  function read38(key, fallback){try{return JSON.parse(localStorage.getItem(key))||fallback;}catch(e){return fallback;}}
+  function email38(name,force){if(!name){toast("Укажите сотрудника",true);return "";}const key="kanban-mobile-contacts38", all=read38(key,{}), n=norm(name);if(!force&&all[n])return all[n];const v=window.prompt("E-mail: "+name,all[n]||"");if(v===null)return "";const email=v.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("Некорректный адрес",true);return "";}all[n]=email;try{localStorage.setItem(key,JSON.stringify(all));}catch(e){toast("Не удалось сохранить адрес",true);}return email;}
+  function contact38(name,kind,t){const email=email38(name);if(!email)return;const url=kind==="teams"?"https://u.teams.sovcombank.ru/profile/"+encodeURIComponent(email):"mailto:"+email+"?subject="+encodeURIComponent(t?"Задача: "+t.title:"");const a=el("a");a.href=url;if(kind==="teams"){a.target="_blank";a.rel="noopener";}document.body.appendChild(a);a.click();a.remove();}
+  function contactButton(name,kind,t){const b=el("button","contact38");b.type="button";b.setAttribute("aria-label",kind==="mail"?"Почта":"Написать в Teams");b.innerHTML=kind==="mail"?'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>':'<svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg>';b.onclick=e=>{e.stopPropagation();contact38(name(),kind,t);};return b;}
+  function all38(){return IX.boards.flatMap(b=>{const st=b.id===S.boardId?S:readBoard(b.id);return st?st.tasks.filter(t=>!t.archived).map(t=>({b,st,t})):[];});}
+  function mailSettings38(){const k="kanban-mobile-mail38",m=read38(k,{subject:"Статус поручений",intro:"Добрый день! Прошу актуализировать статус задач.",end:"Спасибо!",format:"table"});for(const [f,l] of [["subject","Тема"],["intro","Вступление"],["end","Завершение"]]){const v=window.prompt(l,m[f]);if(v===null)return;m[f]=v;}sheet("Формат письма",[["table","Таблица"],["list","Короткий список"]].map(([v,label])=>({label,fn:()=>{m.format=v;localStorage.setItem(k,JSON.stringify(m));}})));}
+  function digest38(name){const email=email38(name);if(!email)return;const m=read38("kanban-mobile-mail38",{subject:"Статус поручений",intro:"Добрый день! Прошу актуализировать статус задач.",end:"Спасибо!",format:"table"});const rows=all38().filter(({st,t})=>same(t.assignee,name)&&!st.columns.find(c=>c.id===t.column)?.strike);const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));const vals=rows.map(({st,t})=>[t.title,st.title,t.due_date||"—",st.columns.find(c=>c.id===t.column)?.title||""]);const body=m.format==="list"?m.intro+"\n\n"+vals.map(v=>v.join(" — ")).join("\n")+"\n\n"+m.end:`<p>${esc(m.intro)}</p><table border="1" cellpadding="5"><tr><th>Задача</th><th>Доска</th><th>Срок</th><th>Статус</th></tr>${vals.map(v=>"<tr>"+v.map(x=>"<td>"+esc(x)+"</td>").join("")+"</tr>").join("")}</table><p>${esc(m.end)}</p>`;const enc=x=>btoa(unescape(encodeURIComponent(x)));const eml="To: "+email+"\r\nSubject: =?UTF-8?B?"+enc(m.subject)+"?=\r\nMIME-Version: 1.0\r\nX-Unsent: 1\r\nContent-Type: text/"+(m.format==="list"?"plain":"html")+"; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"+(enc(body).match(/.{1,76}/g)||[]).join("\r\n");deliver(new Blob([eml],{type:"message/rfc822"}),"tasks.eml").catch(e=>toast(e.message,true));}
+  function openAll38(focus,table){const scr=el("div","screen"),head=el("div","screen-head"),back=el("button","icon-btn","✕"),body=el("div","screen-body");head.append(back,el("h2",null,focus?"Фокус · все доски":table?"Таблица задач":"Все доски"));back.onclick=()=>closeTop();const q=el("input","inp");q.placeholder="Поиск задач";const filter=el("select");[["all","Все"],["mine","Мои задачи"],["delegated","Мои поручения"],["today","Сегодня"],["late","Просрочено"]].forEach(([v,l])=>filter.append(new Option(l,v)));if(focus)filter.value="mine";const list=el("div");body.append(q,filter,list);const draw=()=>{list.innerHTML="";const today=isoDate(today0());const rows=all38().filter(({st,t})=>{const done=st.columns.find(c=>c.id===t.column)?.strike;if(focus&&done)return false;if(!norm([t.title,t.description,t.assignee,st.title].join(" ")).includes(norm(q.value)))return false;return filter.value==="all"||filter.value==="mine"&&(!S.user||same(t.assignee,S.user))||filter.value==="delegated"&&S.user&&same(t.assigner,S.user)&&!same(t.assignee,S.user)||filter.value==="today"&&!done&&t.due_date===today||filter.value==="late"&&!done&&t.due_date&&t.due_date<today;}).sort((a,b)=>PRIO.indexOf(a.t.priority)-PRIO.indexOf(b.t.priority));const open=({b,t},action)=>{closeTop();if(!switchBoard(b.id,true))return;const current=task(t.id);if(current)action(current);};if(table){const grid=el("table","mobile38-grid"),hr=el("tr");["Задача","Доска","Приоритет","Статус","Ответственный","Срок","Описание"].forEach(x=>hr.append(el("th",null,x)));grid.append(hr);rows.forEach(x=>{const {t,st}=x,tr=el("tr");const cell=(value,action)=>{const td=el("td",null,value||"—");if(action)td.onclick=()=>open(x,action);tr.append(td);};cell(t.title,openEditor);cell(st.title);cell(PRIO_LABEL[t.priority],v=>pickPriority([v]));cell(st.columns.find(c=>c.id===t.column)?.title,v=>actions(v));cell(t.assignee,v=>pickAssignee([v]));cell(t.due_date,v=>pickDue([v]));cell(t.description,openEditor);grid.append(tr);});const wrap=el("div","mobile38-scroll");wrap.append(grid);list.append(wrap);}else rows.forEach(x=>{const {t,st}=x,r=el("div","panel"),title=el("b",null,t.title),sub=el("p","info",[st.title,PRIO_LABEL[t.priority],t.assignee,t.due_date].filter(Boolean).join(" · ")),bar=el("div","mobile38-actions"),edit=el("button","contact38","✎"),done=el("button","contact38","✓");edit.onclick=()=>open(x,openEditor);done.onclick=()=>open(x,complete);bar.append(edit,done,contactButton(()=>t.assignee,"mail",t),contactButton(()=>t.assignee,"teams",t));r.append(title,sub,bar);list.append(r);});};q.oninput=filter.onchange=draw;scr.append(head,body);pushLayer(scr);draw();}
+
   function openFocus() {
+    if(P().focus38) return openAll38(true);
     const scr = el("div", "screen focus-screen");
     const head = el("div", "screen-head");
     const back = el("button", "icon-btn", "✕"); back.setAttribute("aria-label", "Закрыть");
@@ -3101,6 +3131,8 @@ const XLSX = (() => {
       const p = { title: title.slice(0, 200), _id: str(t.id), _order: typeof t.order === "number" ? t.order : 0 };
       p.column = colTitle(t.column);
       p.description = str(t.description).trim();
+      if ("assigned_date" in t) p.assigned_date = parseDate(t.assigned_date);
+      if ("assigner" in t) p.assigner = str(t.assigner);
       p.assignee = str(t.assignee).trim().slice(0, 60);
       p.priority = PRIO_ALIASES[norm(t.priority)] || "medium";
       p.due_date = parseDate(t.due_date || "");
@@ -3173,6 +3205,7 @@ const XLSX = (() => {
     const rows = (book[name] || []).filter((r) => r.some((c) => String(c).trim()));
     if (rows.length < 1) throw new Error("В файле нет задач");
     const header = rows[0].map((h) => norm(h));
+    if(header.includes("id доски")) throw new Error("Общий Excel ПК пока не поддерживается: выгрузите отдельную доску");
     const idx = {};
     Object.entries(FIELD_ALIASES).forEach(([f, names]) => { const i = header.findIndex((h) => names.includes(h)); if (i >= 0) idx[f] = i; });
     if (idx.title === undefined) throw new Error("Не найден столбец с названием задачи (Заголовок / Название / Задача)");
@@ -3185,6 +3218,8 @@ const XLSX = (() => {
       const p = { title: title.slice(0, 200), _id: cell(r, "id").trim() };
       if (fields.has("column")) p.column = cell(r, "column").trim();
       if (fields.has("description")) p.description = cell(r, "description").trim();
+      if (fields.has("assigned_date")) p.assigned_date = parseDate(cell(r,"assigned_date"));
+      if (fields.has("assigner")) p.assigner = cell(r,"assigner").trim();
       if (fields.has("assignee")) p.assignee = cell(r, "assignee").trim();
       if (fields.has("priority")) p.priority = PRIO_ALIASES[norm(cell(r, "priority"))] || "medium";
       if (fields.has("due_date")) p.due_date = parseDate(cell(r, "due_date"));
