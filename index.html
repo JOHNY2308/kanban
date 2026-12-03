@@ -801,7 +801,7 @@ const XLSX = (() => {
   "use strict";
 
   const KEY = "kanban-mobile-v1";
-  const APP_VERSION = "3.11.0 mobile preview";
+  const APP_VERSION = "3.11.1 mobile preview";
   const DONE_TITLE = "Выполнено";
   const PRIO = ["critical", "high", "medium", "low"];
   const PRIO_LABEL = { low: "Низкий", medium: "Средний", high: "Высокий", critical: "Критичный" };
@@ -3075,7 +3075,41 @@ const XLSX = (() => {
   // ---------- Фокус: мои задачи на сегодня ----------
 
   function read38(key, fallback){try{return JSON.parse(localStorage.getItem(key))||fallback;}catch(e){return fallback;}}
-  function email38(name,force){if(!name){toast("Укажите сотрудника",true);return "";}const key="kanban-mobile-contacts38", all=read38(key,{}), n=norm(name);if(!force&&all[n])return all[n];const v=window.prompt("E-mail: "+name,all[n]||"");if(v===null)return "";const email=v.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("Некорректный адрес",true);return "";}all[n]=email;try{localStorage.setItem(key,JSON.stringify(all));}catch(e){toast("Не удалось сохранить адрес",true);}return email;}
+  const CONTACT_KEY = "kanban-mobile-contacts38", CONTACT_NAMES_KEY = "kanban-mobile-contact-names38";
+  function validContactEmail(v){return typeof v === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());}
+  function contactRows(o){
+    const rows=[]; if(!o || Array.isArray(o) || typeof o!=="object")return rows;
+    const c=o.contacts, names=o.contact_names || o.names || {};
+    if(c && typeof c==="object" && !Array.isArray(c))for(const [k,v] of Object.entries(c)){
+      const name=String(Object.prototype.hasOwnProperty.call(names,k)?names[k]:k).trim();
+      if(name && validContactEmail(v))rows.push({name,email:v.trim()});
+    }
+    return rows;
+  }
+  function lookupContact(name,all){
+    const n=norm(name); if(Object.prototype.hasOwnProperty.call(all,n)&&validContactEmail(all[n]))return all[n];
+    const matches=[...new Set(Object.entries(all).filter(([k,v])=>samePerson(k,name)&&validContactEmail(v)).map(([,v])=>v))];
+    return matches.length===1?matches[0]:"";
+  }
+  function mergeContacts(rows){
+    const all=Object.assign(Object.create(null),read38(CONTACT_KEY,{})), names=Object.assign(Object.create(null),read38(CONTACT_NAMES_KEY,{}));
+    let added=0, conflicts=0, unchanged=0;
+    for(const {name,email} of rows||[]){
+      const n=norm(name); if(!n||!validContactEmail(email))continue;
+      const matches=Object.entries(all).filter(([k,v])=>samePerson(k,name)&&validContactEmail(v));
+      if(matches.some(([,v])=>v.toLowerCase()!==email.toLowerCase())){conflicts++;continue;}
+      if(matches.length)unchanged++;else added++;
+      all[n]=email; names[n]=name;
+    }
+    localStorage.setItem(CONTACT_KEY,JSON.stringify(all));localStorage.setItem(CONTACT_NAMES_KEY,JSON.stringify(names));
+    return {added,conflicts,unchanged};
+  }
+  function importContactsNotice(rows,withUndo=false){
+    if(!rows||!rows.length)return;
+    try{const r=mergeContacts(rows);for(const {name} of rows){if(!S.people.some(p=>samePerson(p,name)))S.people.push(name);}save();toast(`Контакты: добавлено ${r.added}, совпало ${r.unchanged}, конфликтов ${r.conflicts} (старые адреса сохранены)`,false,withUndo);}
+    catch(e){toast("Не удалось сохранить контакты: "+e.message,true);}
+  }
+  function email38(name,force){if(!name){toast("Укажите сотрудника",true);return "";}const all=Object.assign(Object.create(null),read38(CONTACT_KEY,{})), n=norm(name), old=lookupContact(name,all);if(!force&&old)return old;const v=window.prompt("E-mail: "+name,old);if(v===null)return "";const email=v.trim();if(!validContactEmail(email)){toast("Некорректный адрес",true);return "";}all[n]=email;try{localStorage.setItem(CONTACT_KEY,JSON.stringify(all));const names=Object.assign(Object.create(null),read38(CONTACT_NAMES_KEY,{}));names[n]=name;localStorage.setItem(CONTACT_NAMES_KEY,JSON.stringify(names));}catch(e){toast("Не удалось сохранить адрес",true);}return email;}
   function contact38(name,kind,t){const email=email38(name);if(!email)return;const url=kind==="teams"?"https://u.teams.sovcombank.ru/profile/"+encodeURIComponent(email):"mailto:"+email+"?subject="+encodeURIComponent(t?"Задача: "+t.title:"");const a=el("a");a.href=url;if(kind==="teams"){a.target="_blank";a.rel="noopener";}document.body.appendChild(a);a.click();a.remove();}
   function contactButton(name,kind,t){const b=el("button","contact38");b.type="button";b.setAttribute("aria-label",kind==="mail"?"Почта":"Написать в Teams");b.innerHTML=kind==="mail"?'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>':'<svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg>';b.onclick=e=>{e.stopPropagation();contact38(name(),kind,t);};return b;}
   function all38(){return IX.boards.flatMap(b=>{const st=b.id===S.boardId?S:readBoard(b.id);return st?st.tasks.filter(t=>!t.archived).map(t=>({b,st,t})):[];});}
@@ -3256,7 +3290,7 @@ const XLSX = (() => {
   function boardJson() {
     const tasks = S.tasks.map((t) => { const x = clone(t); if (!x.comments_text) delete x.comments_text; return x; });
     return { kind: "kanban-board", app: "kanban-mobile", format: 2, exported_at: nowIso(), exported_by: S.user || "телефон",
-      title: S.title, columns: clone(S.columns), tasks, people: S.people.slice(), templates: clone(S.templates), settings: clone(S.settings || {}) };
+      title: S.title, columns: clone(S.columns), tasks, people: S.people.slice(), templates: clone(S.templates), settings: clone(S.settings || {}), contacts: read38(CONTACT_KEY,{}), contact_names: read38(CONTACT_NAMES_KEY,{}) };
   }
   async function exportJson() {
     const blob = new Blob([JSON.stringify(boardJson(), null, 1)], { type: "application/json" });
@@ -3270,9 +3304,12 @@ const XLSX = (() => {
   function parseJson(text) {
     let o;
     try { o = JSON.parse(text.replace(/^﻿/, "")); } catch (e) { throw new Error("Файл JSON повреждён или это не доска"); }
+    const outer=o;
     if (o && o.state && Array.isArray(o.state.tasks)) o = o.state;
     if (o && o.board && Array.isArray(o.board.tasks)) o = o.board;
     const tasks = Array.isArray(o) ? o : (o && Array.isArray(o.tasks) ? o.tasks : null);
+    const contacts=contactRows(o).concat(o!==outer?contactRows(outer):[]);
+    if (!tasks && contacts.length) return {contactsOnly:true,contacts};
     if (!tasks) throw new Error("В JSON нет списка задач (tasks)");
     const cols = (!Array.isArray(o) && Array.isArray(o.columns) ? o.columns : []).filter((c) => c && String(c.title || "").trim())
       .map((c) => Object.assign({}, c, { id: String(c.id || uid()), title: String(c.title).trim().slice(0, 60), strike: c.strike === undefined ? same(c.title, DONE_TITLE) : !!c.strike }));
@@ -3282,7 +3319,7 @@ const XLSX = (() => {
     tasks.forEach((t) => {
       if (!t || typeof t !== "object") return;
       const title = str(t.title || t.name).replace(/\s+/g, " ").trim();
-      if (!title) {if(boardIdx>=0)throw Error("Строка без заголовка задачи");return;}
+      if (!title) return;
       const p = { title: title.slice(0, 200), _id: str(t.id), _order: typeof t.order === "number" ? t.order : 0 };
       p.column = colTitle(t.column);
       p.description = str(t.description).trim();
@@ -3310,10 +3347,11 @@ const XLSX = (() => {
     parsed.sort((a, b) => a._order - b._order);   // порядок карточек внутри колонок — как в файле
     const fileCols = cols.map((c) => c.title);
     parsed.forEach((p) => { if (p.column && !fileCols.some((x) => same(x, p.column))) fileCols.push(p.column); });
+    if (!parsed.length && !fileCols.length && contacts.length) return {contactsOnly:true,contacts};
     if (!parsed.length && !fileCols.length) throw new Error("В файле нет задач");
     const isObj = !Array.isArray(o);
     return {
-      parsed, fields: new Set(Object.keys(FIELD_LABELS)), fileCols, colMeta: cols, kind: "json",
+      parsed, fields: new Set(Object.keys(FIELD_LABELS)), fileCols, colMeta: cols, kind: "json", contacts,
       templates: isObj && Array.isArray(o.templates) ? o.templates.filter((x) => x && x.name) : [],
       people: isObj && Array.isArray(o.people) ? o.people.map(str).filter(Boolean) : [],
       title: isObj && typeof o.title === "string" ? o.title.trim() : "",
@@ -3511,6 +3549,9 @@ const XLSX = (() => {
     let data;
     try { data = await readImportFile(file); }
     catch (e) { toast(e.message || "Не удалось прочитать файл", true); return; }
+    if(data.contactsOnly){
+      if(window.confirm(`Импортировать ${data.contacts.length} контактов? Задачи и доски не изменятся. При конфликте сохраняется прежний email.`)){importContactsNotice(data.contacts);render();}return;
+    }
     if(data.all){
       data.fileCols=[...new Set(data.parsed.map(p=>p.column).filter(Boolean))];
       data.title="";
@@ -3594,6 +3635,7 @@ const XLSX = (() => {
           (data.templates.length ? ` Шаблонов в файле: ${data.templates.length}` + (tplNew ? `, новых ${tplNew}.` : ".") : "")));
       }
 
+      if(data.contacts?.length) body.appendChild(el("p","info",`Контактов с email: ${data.contacts.length}. При конфликте сохраняется прежний адрес.`));
       let go;
       if (!st) {
         body.appendChild(el("p", "info", "Будет создана отдельная доска: колонки и задачи — как в файле. Остальные доски не меняются."));
@@ -3633,6 +3675,7 @@ const XLSX = (() => {
           applyImport(data, mode, file.name);
           if (S.title !== keepTitle) { S.title = keepTitle; save(); render(); }
         }
+        importContactsNotice(data.contacts,true);
         setView("board");
       });
     };
