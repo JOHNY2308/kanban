@@ -1,5 +1,5 @@
 // Офлайн-кэш приложения. При обновлении файлов увеличьте номер версии.
-const CACHE = "kanban-v384-mobile-1";
+const CACHE = "kanban-v3110-mobile-1";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 // Файлы берём мимо HTTP-кэша браузера: GitHub Pages разрешает держать старую копию до 10 минут,

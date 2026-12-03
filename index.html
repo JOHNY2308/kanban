@@ -250,7 +250,8 @@ main { flex: 1 1 auto; overflow-y: auto; padding: 10px 12px calc(90px + var(--sa
 .sw.none { background: var(--surface-2); color: var(--muted); font-size: 13px; }
 
 /* ---------- Выбор нескольких ---------- */
-.card.sel { outline: 2px solid var(--primary); background: linear-gradient(var(--primary-soft), var(--primary-soft)), var(--surface); }
+.card.sel { outline: 2px solid var(--primary); outline-offset: -2px; box-shadow: inset 0 0 0 1000px var(--primary-soft), var(--shadow); }
+.card.sel::after { content: ""; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--primary); pointer-events: none; }
 .sel-mark { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 8px;
   border: 2px solid var(--border); background: var(--surface); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; }
 .card.sel .sel-mark { background: var(--primary); border-color: var(--primary); }
@@ -429,6 +430,46 @@ body.dragging .col-tabs .chip, body.dragging .cal-day { outline: 2px dashed var(
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .card, .card.anim-in, .card.completing, .focus-row.completing, .summary-card { animation: none !important; transition: none !important; } }
  .mobile38-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}.contact38{display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;border:0;border-radius:6px;background:transparent;color:inherit}.contact38:hover,.contact38:active{background:rgba(128,128,128,.2)}.contact38 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.mini38 .card{padding:7px 32px 7px 9px}.mini38 .c-desc,.mini38 .c-tags,.mini38 .progress{display:none}.mini38 .c-title{font-size:13px}.mini38 .c-meta{font-size:11px;gap:4px}.mobile38-scroll{overflow:auto;max-height:65vh}.mobile38-grid{border-collapse:collapse;min-width:760px;font-size:13px}.mobile38-grid td,.mobile38-grid th{padding:10px;border:1px solid rgba(128,128,128,.3);max-width:230px;overflow-wrap:anywhere}.mobile38-grid th{position:sticky;top:0;background:var(--bg,#eee)}
+
+/* Mobile 3.11: swipe reveal and touch-friendly sheet */
+.gesture-card { position:relative; min-width:0; border-radius:12px; }
+.gesture-card.gesture-active { overflow:hidden; isolation:isolate; }
+.gesture-card > .card { position:relative; z-index:1; }
+.gesture-reveal { display:none; position:absolute; inset:0; border-radius:inherit; align-items:center; padding:0 12px; color:white; font-size:12px; font-weight:700; pointer-events:none; }
+.gesture-active .gesture-reveal { display:flex; background:#546780; }
+.gesture-reveal.from-right { justify-content:flex-end; text-align:right; }
+.gesture-reveal.gesture-done { background:#21824c; }
+.gesture-reveal.gesture-archive { background:#b33d42; }
+.gesture-reveal.gesture-date,.gesture-reveal.gesture-move { background:#356fb1; }
+.gesture-reveal.armed { filter:brightness(1.15); }
+.gesture-no-motion .card { transition:none!important; animation:none!important; }
+.gesture-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:8px 14px; }
+.gesture-grid .sheet-item { flex-direction:column; justify-content:center; text-align:center; gap:5px; border-radius:12px; background:var(--surface-2); min-height:76px; padding:8px 5px; font-size:12px; overflow-wrap:anywhere; }
+.gesture-grid .sheet-item .ic { font-size:23px; width:auto; }
+.gesture-cancel { margin:8px auto; width:calc(100% - 28px); display:block; }
+@media(prefers-reduced-motion:reduce){.gesture-card .card{transition:none!important;animation:none!important;}}
+
+.gesture-card .card.gesture-no-done { padding-right:12px; }
+.gesture-reveal { padding:0; overflow:hidden; }
+.gesture-hint { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; font-size:11px; line-height:1.15; gap:1px; overflow:hidden; flex-shrink:0; height:100%; }
+.gesture-hint-icon { font-size:21px; line-height:1; }
+.gesture-hint small { font-size:9px; font-weight:500; }
+.gesture-inline { pointer-events:auto; }
+.gesture-inline-bar { display:flex; height:100%; align-items:stretch; flex-shrink:0; }
+.gesture-inline-btn { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:0; color:white; background:#52647d; min-width:0; padding:2px; touch-action:manipulation; }
+.gesture-inline-btn:nth-child(1){background:#356fb1}.gesture-inline-btn:nth-child(2){background:#a36518}
+.gesture-inline-btn span{font-size:21px;line-height:1}.gesture-inline-btn small{font-size:10px;font-weight:600;white-space:nowrap;}
+
+.gestures-motion-off .card,.gestures-motion-off .focus-row{transition:none!important;animation:none!important;}
+.gesture-intro { display:flex; align-items:center; background:var(--primary-soft); border-radius:10px; margin:0 0 8px; padding:2px; }
+.gesture-intro button { background:none; border:0; color:var(--primary); min-height:40px; font-size:12px; font-weight:600; }
+.gesture-intro-open { flex:1; text-align:left; padding-left:10px; }
+.gesture-intro-dismiss { min-width:40px; }
+.gesture-tutorial .sub { margin:10px 18px; line-height:1.45; }
+.gesture-demo { height:74px; overflow:hidden; position:relative; border-radius:12px; margin:16px 18px; background:var(--surface-2); }
+.gesture-demo-bg { position:absolute; inset:0; display:flex; align-items:center; padding:12px; color:white; font-size:13px; font-weight:600; }
+.gesture-demo-front { position:relative; display:flex; align-items:center; height:100%; border:1px solid var(--border); border-radius:12px; padding:14px; background:var(--surface); font-weight:600; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+.gesture-demo-result { margin:8px 18px; font-size:13px; color:var(--primary); min-height:38px; }
 </style>
 </head>
 <body>
@@ -760,7 +801,7 @@ const XLSX = (() => {
   "use strict";
 
   const KEY = "kanban-mobile-v1";
-  const APP_VERSION = "3.8.4 mobile preview";
+  const APP_VERSION = "3.11.0 mobile preview";
   const DONE_TITLE = "Выполнено";
   const PRIO = ["critical", "high", "medium", "low"];
   const PRIO_LABEL = { low: "Низкий", medium: "Средний", high: "Высокий", critical: "Критичный" };
@@ -917,7 +958,7 @@ const XLSX = (() => {
   function resetBoardUi() {
     undoStack.length = 0;
     if (bulk) exitBulk(true);
-    Object.assign(F, { q: "", mine: false, overdue: false, tag: "", assignee: "" });
+    Object.assign(F, { q: "", mine: false, delegated: false, overdue: false, tag: "", assignee: "" });
     $("#search").value = ""; $("#search-row").hidden = true;
     curCol = null; calDay = null;
   }
@@ -1176,9 +1217,12 @@ const XLSX = (() => {
   // ================= Вид и фильтры =================
   let view = "board";
   let curCol = null;
-  const F = { q: "", mine: false, overdue: false, tag: "", assignee: "" };
+  const F = { q: "", mine: false, delegated: false, overdue: false, tag: "", assignee: "" };
+  function personKey(name) { const a=norm(name).replace(/ё/g,"е").split(/\s+/); if(a.length<2)return a[0]; const initials=a.slice(1).join(" "); return a[0]+"|"+(initials.includes(".")?initials.replace(/[^а-яa-z]/g,""):a.slice(1).map(x=>x[0]).join("")); }
+  function samePerson(a,b){return !!norm(a)&&!!norm(b)&&(same(a,b)||personKey(a)===personKey(b));}
   function matches(t) {
-    if (F.mine && !same(t.assignee, S.user)) return false;
+    if (F.mine && !samePerson(t.assignee, S.user)) return false;
+    if (F.delegated && !samePerson(t.assigner, S.user)) return false;
     if (F.overdue && !overdue(t)) return false;
     if (F.tag && !(t.tags || []).some((g) => same(g, F.tag))) return false;
     if (F.assignee === "__none__" && t.assignee) return false;
@@ -1196,8 +1240,10 @@ const XLSX = (() => {
     root.dataset.skin = P().skin;
     root.dataset.bg = P().bg;
     root.dataset.density = P().density;
+    root.classList.toggle("gestures-motion-off", P().animate311===false);
   }
   function render() {
+    closeGestureRow();
     applyLook(); document.documentElement.classList.toggle("mini38",P().density==="mini");
     $("#title").textContent = "";
     $("#title").appendChild(el("span", "t", S.title || "Канбан"));
@@ -1227,6 +1273,7 @@ const XLSX = (() => {
     box.hidden = view === "sync" || view === "report";
     const chip = (label, on, fn) => { const b = el("button", "chip" + (on ? " on" : ""), label); b.addEventListener("click", fn); box.appendChild(b); };
     chip("Мои", F.mine, () => { if (!S.user) { askName(); return; } F.mine = !F.mine; render(); });
+    chip("Мои поручения", F.delegated, () => { if (!S.user) { askName(); return; } F.delegated = !F.delegated; render(); });
     chip("Просроченные", F.overdue, () => { F.overdue = !F.overdue; render(); });
     chip(F.tag ? "Метка: " + F.tag + " ×" : "Метка ▾", !!F.tag, () => {
       if (F.tag) { F.tag = ""; render(); return; }
@@ -1326,46 +1373,61 @@ const XLSX = (() => {
     if(!bulk && !t.archived && P().quick38){const bar=el("div","mobile38-actions");bar.append(contactButton(()=>t.assignee,"mail",t),contactButton(()=>t.assignee,"teams",t));c.appendChild(bar);}
 
     if (bulk) {
-      c.appendChild(el("span", "sel-mark", sel.has(t.id) ? "✓" : ""));
-    } else if (!t.archived) {
+      c.setAttribute("aria-selected", String(sel.has(t.id)));
+    } else if (!t.archived && P().showDone311!==false) {
       const db = el("button", "done-btn", "✓");
       db.setAttribute("aria-label", "Выполнено");
       db.addEventListener("click", (e) => {
         e.stopPropagation();
         if (isDone(t)) { actions(t); return; }
         c.classList.add("completing");
-        setTimeout(() => complete(t).finally(() => render()), REDUCE() ? 0 : 320);
+        setTimeout(() => complete(t).finally(() => render()), (REDUCE() || P().animate311===false) ? 0 : 320);
       });
       c.appendChild(db);
     }
-    c.addEventListener("click", () => { if (bulk) toggleSel(t); else openEditor(t); });
-    attachGestures(c, t);
-    return c;
+    c.addEventListener("click", (e) => { if (t.archived) { openEditor(t); return; } if (bulk || e.ctrlKey || e.metaKey) { if (!bulk) enterBulk(t); else toggleSel(t); } else openEditor(t); });
+    const wrap = el("div", "gesture-card");
+    const reveal = el("div", "gesture-reveal"); reveal.setAttribute("aria-hidden", "true");
+    wrap.append(reveal, c);
+    c.classList.toggle("gesture-no-done",!bulk&&!t.archived&&P().showDone311===false);
+    attachGestures(c, t, wrap, reveal);
+    return wrap;
   }
 
   // ================= Выбор нескольких задач =================
   let bulk = false;
   const sel = new Set();
-  function enterBulk(t) { bulk = true; sel.clear(); if (t) sel.add(t.id); render(); }
+  function enterBulk(t) { if (t && t.archived) return; bulk = true; sel.clear(); if (t) sel.add(t.id); render(); }
   function exitBulk(silent) { bulk = false; sel.clear(); if (!silent) render(); }
-  function toggleSel(t) { if (sel.has(t.id)) sel.delete(t.id); else sel.add(t.id); render(); }
+  function toggleSel(t) { if (t.archived) return; if (sel.has(t.id)) sel.delete(t.id); else sel.add(t.id); render(); }
   const selected = () => [...sel].map(task).filter((x) => x && !x.archived);
+  async function pickAssignedField(list, field) {
+    const value = await prompt(field === "assigner" ? "От кого (ФИО)" : "Дата постановки (ГГГГ-ММ-ДД)", list[0]?.[field] || "");
+    if (value == null) return;
+    if (field === "assigned_date" && (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0,10)!==value)) { toast("Введите дату в формате ГГГГ-ММ-ДД", true); return; }
+    change(`Изменено задач: ${list.length}`, () => list.forEach(t => { t[field] = value.trim(); touch(t); }));
+  }
   function renderBulkBar() {
     const bar = $("#bulkbar");
     bar.hidden = !bulk;
     if (!bulk) return;
     bar.innerHTML = "";
     const n = selected().length;
-    bar.appendChild(el("span", "cnt", `☑ ${n}`));
+    bar.appendChild(el("span", "cnt", `Выбрано: ${n}`));
     const b = (label, fn, need) => { const x = el("button", null, label); x.disabled = need !== false && !n; x.addEventListener("click", fn); bar.appendChild(x); };
     b("Все", () => { const vis = view === "board" ? colTasks(curCol).filter(matches) : active().filter((t) => matches(t) && !isDone(t)); vis.forEach((t) => sel.add(t.id)); render(); }, false);
     b("✓", () => completeMany(selected()));
     b("➜", () => sheet("Перенести выбранные в", S.columns.map((c) => ({ label: c.title, fn: () => moveMany(selected(), c.id) }))));
     b("👤", () => pickAssignee(selected()));
+    b("Приоритет", () => pickPriority(selected()));
+    b("Цвет", () => pickCover(selected()));
+    b("От кого", () => pickAssignedField(selected(), "assigner"));
+    b("От", () => pickAssignedField(selected(), "assigned_date"));
     b("⏱", () => pickDue(selected()));
     b("🏷", () => pickTag(selected()));
     b("⇄", () => transferPick(selected()));
     b("🗄", () => { const list = selected(); change(`В архив: ${list.length}`, () => list.forEach((t) => { t.archived = true; t.archived_at = nowIso(); touch(t); })); exitBulk(); });
+    b("Ещё", () => bulkActions());
     b("✕", () => exitBulk(), false);
   }
 
@@ -1390,6 +1452,7 @@ const XLSX = (() => {
   function renderBoard(container) {
     if (!S.columns.length) { emptyBox(container, "▦", "Нет колонок. Добавьте их на вкладке «Обмен» → «Колонки»."); return; }
     projectBar(container);
+    gestureIntro(container);
     const qa = el("div", "quick-add");
     const qi = el("input", "inp"); qi.placeholder = "+ Быстро: «Отчёт завтра @Анна #Q4 !!»"; qi.enterKeyHint = "done";
     const qp = el("div", "quick-preview");
@@ -1523,7 +1586,7 @@ const XLSX = (() => {
     const blocked = open.filter((t) => blockers(t).length);
     const kp = el("div", "kpis");
     const kpi = (v, l, cls, fn) => { const k = el("button", "kpi " + (cls || "")); k.append(el("span", "v", String(v)), el("span", "l", l)); if (fn) k.addEventListener("click", fn); kp.appendChild(k); };
-    const filterBy = (patch) => () => { Object.assign(F, { mine: false, overdue: false, tag: "", assignee: "" }, patch); setView(patch.overdue ? "due" : "board"); };
+    const filterBy = (patch) => () => { Object.assign(F, { mine: false, delegated: false, overdue: false, tag: "", assignee: "" }, patch); setView(patch.overdue ? "due" : "board"); };
     kpi(open.length, "в работе", "");
     kpi(done.length, "выполнено", "ok");
     kpi(od.length, "просрочено", od.length ? "bad" : "", od.length ? filterBy({ overdue: true }) : null);
@@ -1689,7 +1752,7 @@ const XLSX = (() => {
       { label: "Тёмная", check: S.theme === "dark", fn: () => change(null, () => { S.theme = "dark"; }) },
     ]));
     row(look, "Спрашивать перед удалением и архивом", P().confirmDelete === "off" ? "нет" : "да", () => setPref("confirmDelete", P().confirmDelete === "off" ? "on" : "off"));
-    row(look, "Свайпы по карточке", P().swipeCards === "off" ? "выкл" : "→ выполнено, ← меню", () => setPref("swipeCards", P().swipeCards === "off" ? "on" : "off"));
+    row(look, "Жесты по карточке", P().swipeCards === "off" ? "выкл" : "настроить", gestureSettings);
     row(look, "Моё фото", S.user && avaUrl(S.user) ? "есть" : "нет", () => {
       if (!S.user) { toast("Сначала укажите своё имя", true); return; }
       sheet("Моё фото", [{ icon: "📷", label: "Выбрать фото", fn: () => pickPhoto(S.user) }, ...(avaUrl(S.user) ? [{ icon: "✕", label: "Убрать фото", fn: () => removePhoto(S.user) }] : [])], "Хранится только на этом телефоне");
@@ -1963,7 +2026,20 @@ const XLSX = (() => {
     if (bulk) exitBulk();
   }
 
+  function bulkActions() {
+    const list = selected(); if (!list.length) return;
+    sheet(`Выбрано: ${list.length}`, [
+      {label:"Выполнено", fn:()=>completeMany(list)},
+      {label:"Перенести в…", fn:()=>sheet("Перенести в", S.columns.map(c=>({label:c.title,fn:()=>moveMany(list,c.id)})))},
+      {label:"Ответственный",fn:()=>pickAssignee(list)}, {label:"От кого",fn:()=>pickAssignedField(list,"assigner")},
+      {label:"Дата постановки",fn:()=>pickAssignedField(list,"assigned_date")}, {label:"Срок",fn:()=>pickDue(list)},
+      {label:"Приоритет",fn:()=>pickPriority(list)}, {label:"Метки",fn:()=>pickTag(list)}, {label:"Обложка",fn:()=>pickCover(list)},
+      {label:"В другую доску",fn:()=>transferPick(list)},
+      {label:"В архив",fn:()=>{change(`В архив: ${list.length}`,()=>list.forEach(t=>{t.archived=true;t.archived_at=nowIso();touch(t);}));exitBulk();}}
+    ]);
+  }
   function actions(t) {
+    if (bulk && sel.has(t.id)) { bulkActions(); return; }
     const items = [{icon:"✉",label:"Почта",fn:()=>contact38(t.assignee,"mail",t)},{icon:"➤",label:"Teams",fn:()=>contact38(t.assignee,"teams",t)}];
     if (!t.archived) {
       if (!isDone(t)) items.push({ icon: "✓", label: "Выполнено", fn: () => complete(t) });
@@ -1986,7 +2062,8 @@ const XLSX = (() => {
     }
     items.push({ sep: true });
     items.push({ icon: "🗑", label: "Удалить навсегда", danger: true, fn: () => remove(t) });
-    sheet(t.title, items);
+    items.splice(2, 0, {icon:"✎", label:"Редактировать", fn:()=>openEditor(t)});
+    sheet(t.title, items, "Действия с задачей", true);
   }
 
   // ---------- Шаблоны (тот же формат, что на ПК) ----------
@@ -2046,6 +2123,7 @@ const XLSX = (() => {
   // ================= Нижние листы и диалоги =================
   const stack = [];   // открытые окна (для кнопки «Назад»)
   function pushLayer(node, onClose) {
+    closeGestureRow();
     $("#toast").classList.remove("show");   // уведомление не должно закрывать окно
     document.body.appendChild(node);
     stack.push({ node, onClose });
@@ -2067,22 +2145,25 @@ const XLSX = (() => {
   // Кнопка «Назад» в Android-приложении
   window.onAndroidBack = () => (stack.length ? (closeTop(false), true) : bulk ? (exitBulk(), true) : view !== "board" ? (setView("board"), true) : false);
 
-  function sheet(title, items, sub) {
+  function sheet(title, items, sub, grid) {
     const ov = el("div", "overlay");
     const sh = el("div", "sheet");
     sh.appendChild(el("div", "grip"));
     if (title) sh.appendChild(el("h3", null, title));
     if (sub) sh.appendChild(el("p", "sub", sub));
+    const target = grid ? el("div", "gesture-grid") : sh;
+    if(grid) sh.appendChild(target);
     items.forEach((it) => {
-      if (it.sep) { sh.appendChild(el("div", "sheet-sep")); return; }
+      if (it.sep) { if(!grid) sh.appendChild(el("div", "sheet-sep")); return; }
       const b = el("button", "sheet-item" + (it.danger ? " danger" : ""));
       const ic = el("span", "ic", it.icon || "");
       if (it.iconCls) ic.style.color = `var(--${it.iconCls})`;
       b.append(ic, el("span", null, it.label));
       if (it.check) b.appendChild(el("span", "check", "✓"));
       b.addEventListener("click", () => { closeTop(); setTimeout(() => it.fn && it.fn(), 0); });
-      sh.appendChild(b);
+      target.appendChild(b);
     });
+    if(grid){ const cancel=el("button","big-btn ghost gesture-cancel","Отмена"); cancel.onclick=()=>closeTop(); sh.appendChild(cancel); }
     ov.appendChild(sh);
     ov.addEventListener("click", (e) => { if (e.target === ov) closeTop(); });
     pushLayer(ov);
@@ -2773,96 +2854,111 @@ const XLSX = (() => {
   // ================= «Люкс»: жесты, корзина, фото, фокус, время, подзадачи =================
   const REDUCE = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // ---------- Жесты карточки: свайп вправо — выполнено, влево — меню; удержать и тянуть — перенос ----------
-  let cardGesture = false;
-  function attachGestures(c, t) {
-    let timer = null, sx = 0, sy = 0, mode = null, ghost = null, target = null, longFired = false;
-    const startDrag = (p) => {
-      mode = "drag";
-      ghost = c.cloneNode(true);
-      ghost.classList.add("drag-ghost");
-      ghost.style.width = c.offsetWidth + "px";
-      document.body.appendChild(ghost);
-      c.classList.add("drag-src");
-      document.body.classList.add("dragging");
-      toast(view === "due" && P().dueMode === "calendar" ? "Отпустите на нужном дне" : "Отпустите на колонке вверху");
-      moveDrag(p);
+  // ---------- Mobile 3.11: explicit gesture feedback and safe cancellation ----------
+  const gestureLabels = {done:"Выполнить", actions:"Быстрые действия", move:"Перенести", date:"Изменить срок", archive:"В архив", off:"Отключено"};
+  const gestureIcons = {done:"✓", actions:"⋯", move:"➜", date:"◷", archive:"▣"};
+  const gesturePref = dir => P().swipeCards === "off" ? "off" : (P()[dir === "right" ? "swipeRight311" : "swipeLeft311"] || (dir === "right" ? "done" : "actions"));
+  function gestureSettings(){
+    const set=(k,v)=>{change(null,()=>{P()[k]=v;});};
+    const pick=dir=>sheet(dir==="right"?"Свайп вправо":"Свайп влево",Object.entries(gestureLabels).map(([v,label])=>({label,check:gesturePref(dir)===v,fn:()=>{change(null,()=>{P().swipeCards="on";P()[dir==="right"?"swipeRight311":"swipeLeft311"]=v;});gestureSettings();}})));
+    sheet("Жесты и взаимодействие",[
+      {label:"Свайпы по карточкам: "+(P().swipeCards==="off"?"выкл":"вкл"),fn:()=>{set("swipeCards",P().swipeCards==="off"?"on":"off");gestureSettings();}},
+      {label:"Свайп вправо: "+gestureLabels[gesturePref("right")],fn:()=>pick("right")},
+      {label:"Свайп влево: "+gestureLabels[gesturePref("left")],fn:()=>pick("left")},
+      {label:"Вибрация: "+(P().vibrate311===false?"выкл":"вкл"),fn:()=>{set("vibrate311",P().vibrate311===false);gestureSettings();}},
+      {label:"Анимация: "+(P().animate311===false?"выкл":"вкл"),fn:()=>{set("animate311",P().animate311===false);gestureSettings();}},
+      {label:"Кнопка ✓ на карточке: "+(P().showDone311===false?"скрыта":"показана"),fn:()=>{set("showDone311",P().showDone311===false);gestureSettings();}},
+      {label:"Как пользоваться жестами",fn:gestureHelp},
+      {label:"Восстановить стандартные жесты",fn:()=>{change(null,()=>{P().swipeCards="on";P().swipeRight311="done";P().swipeLeft311="actions";P().vibrate311=true;P().animate311=true;});gestureSettings();}}
+    ]);
+  }
+  function gestureIntro(container){
+    if(!S.welcomed)return;try{if(localStorage.getItem("kanban-gesture-help311"))return;}catch(e){return;}
+    const banner=el("div","gesture-intro");const text=el("button","gesture-intro-open","Новые жесты карточек · попробовать");const dismiss=el("button","gesture-intro-dismiss","✕");dismiss.setAttribute("aria-label","Закрыть подсказку");
+    const seen=()=>{try{localStorage.setItem("kanban-gesture-help311","1");}catch(e){}banner.remove();};
+    text.onclick=()=>{seen();gestureHelp();};dismiss.onclick=seen;banner.append(text,dismiss);container.appendChild(banner);
+  }
+  function gestureHelp(){
+    const ov=el("div","overlay"),sh=el("div","sheet gesture-tutorial");sh.append(el("div","grip"),el("h3",null,"Попробуйте новые жесты"));
+    const explain=el("p","sub","На учебной карточке можно безопасно потренироваться. Ваши задачи не изменятся.");sh.appendChild(explain);
+    const demo=el("div","gesture-demo"),bg=el("div","gesture-demo-bg"),front=el("div","gesture-demo-front","Учебная задача"),result=el("p","gesture-demo-result","Потяните вправо, влево или удерживайте карточку.");
+    demo.append(bg,front);sh.append(demo,result);
+    let x=0,y=0,start=0,pid=null,dx=0;
+    function reset(){front.style.transform="";bg.textContent="";bg.style.background="";pid=null;dx=0;}
+    front.addEventListener("pointerdown",e=>{if(pid!==null)return;x=e.clientX;y=e.clientY;start=Date.now();pid=e.pointerId;dx=0;front.setPointerCapture?.(pid);});
+    front.addEventListener("pointermove",e=>{if(e.pointerId!==pid)return;dx=e.clientX-x;if(Math.abs(e.clientY-y)>Math.abs(dx)&&Math.abs(e.clientY-y)>12){reset();return;}const distance=Math.min(Math.abs(dx),demo.clientWidth*.65);front.style.transform=`translateX(${dx<0?-distance:distance}px)`;bg.style.background=dx>=0?"#21824c":"#546780";bg.style.justifyContent=dx>=0?"flex-start":"flex-end";bg.textContent=dx>=0?"✓ Выполнить":"⋯ Действия";});
+    front.addEventListener("pointerup",e=>{if(e.pointerId!==pid)return;const distance=e.clientX-x;result.textContent=distance>65?"✓ Задача выполнена. Доступна отмена.":distance< -65?"← Открылись бы кнопки «Срок», «Перенос» и «Ещё».":Date.now()-start>=460?"⋯ Открылось бы полное меню задачи.":"Короткий жест отменяется. Попробуйте ещё раз.";reset();});
+    front.addEventListener("pointercancel",reset);
+    const info=el("p","sub","По умолчанию: вправо — выполнить, влево — быстрые действия, удержание — полное меню. «Выбрать несколько» сохраняет массовые операции. Вертикальный жест прокручивает список. Жесты настраиваются в «Обмен → Жесты по карточке».");sh.appendChild(info);
+    const done=el("button","big-btn primary gesture-cancel","Понятно");done.onclick=()=>closeTop();sh.appendChild(done);ov.appendChild(sh);ov.onclick=e=>{if(e.target===ov)closeTop();};pushLayer(ov);
+  }
+  function gestureBuzz(){if(P().vibrate311!==false && navigator.vibrate)try{navigator.vibrate(12);}catch(e){}}
+  function gestureMove(t){sheet("Перенести в…",S.columns.map(c=>({label:c.title,check:c.id===t.column,fn:()=>moveTo(t,c.id)})));}
+  function gestureQuick(t){sheet(t.title,[{icon:"◷",label:"Срок",fn:()=>pickDue([t])},{icon:"➜",label:"Перенос",fn:()=>gestureMove(t)},{icon:"⋯",label:"Ещё",fn:()=>actions(t)}],"Быстрые действия",true);}
+  let openGestureRow=null;
+  function closeGestureRow(){if(openGestureRow){const row=openGestureRow;openGestureRow=null;row.close();}}
+  document.addEventListener("pointerdown",e=>{if(openGestureRow&&!openGestureRow.wrap.contains(e.target))closeGestureRow();},true);
+  document.addEventListener("touchstart",e=>{if(openGestureRow&&!openGestureRow.wrap.contains(e.target))closeGestureRow();},{passive:true,capture:true});
+  function attachGestures(c,t,wrap,reveal){
+    let timer=null, mode=null, sx=0,sy=0,dx=0, ready=false, action="off", suppressUntil=0, busy=false, touchId=null, opened=false, ghost=null, target=null;
+    const clear=()=>{clearTimeout(timer);timer=null;};
+    const clearDrag=()=>{if(ghost)ghost.remove();ghost=null;if(target)target.classList.remove("drop-over");target=null;c.classList.remove("drag-src");document.body.classList.remove("dragging");};
+    const reset=()=>{clear();if(ghost)clearDrag();mode=null;touchId=null;ready=false;action="off";dx=0;opened=false;if(openGestureRow?.wrap===wrap)openGestureRow=null;c.style.transform="";c.classList.remove("swiping","swiped","lifted");wrap.classList.remove("gesture-active","gesture-no-motion");reveal.className="gesture-reveal";reveal.textContent="";reveal.setAttribute("aria-hidden","true");};
+    const moveDrag=p=>{ghost.style.transform=`translate(${p.clientX-ghost.offsetWidth/2}px,${p.clientY-34}px) rotate(2deg)`;const under=document.elementFromPoint(p.clientX,p.clientY);const tg=under?.closest("[data-drop-col],[data-drop-day]");if(tg!==target){target?.classList.remove("drop-over");target=tg;target?.classList.add("drop-over");}const tabs=$("#col-tabs");if(tabs&&!tabs.hidden&&p.clientY<tabs.getBoundingClientRect().bottom+30){if(p.clientX<40)tabs.scrollLeft-=12;else if(p.clientX>innerWidth-40)tabs.scrollLeft+=12;}};
+    const startDrag=p=>{mode="drag";ghost=c.cloneNode(true);ghost.classList.remove("lifted","swiping");ghost.classList.add("drag-ghost");ghost.style.width=c.offsetWidth+"px";ghost.style.transform="none";ghost.setAttribute("aria-hidden","true");document.body.appendChild(ghost);c.classList.remove("lifted");c.classList.add("drag-src");document.body.classList.add("dragging");moveDrag(p);};
+    const finishDrag=()=>{const tg=target;const group=bulk&&sel.has(t.id)?selected():[t];reset();if(!tg||!c.isConnected)return;if(tg.dataset.dropCol){const moving=group.filter(x=>x.column!==tg.dataset.dropCol);if(moving.length)moveMany(moving,tg.dataset.dropCol);}else if(tg.dataset.dropDay)change(`Изменён срок: ${group.length}`,()=>group.forEach(x=>{x.due_date=tg.dataset.dropDay;touch(x);}));};
+    const showInline=dir=>{
+      reset();closeGestureRow();opened=true;openGestureRow={wrap,close:reset};
+      const w=Math.min(wrap.clientWidth*.68,240);wrap.classList.add("gesture-active");wrap.classList.toggle("gesture-no-motion",!motion());
+      reveal.className="gesture-reveal gesture-inline "+(dir<0?"from-right":"");reveal.removeAttribute("aria-hidden");
+      const bar=el("div","gesture-inline-bar");bar.style.width=w+"px";
+      [["◷","Срок",()=>pickDue([t])],["➜","Перенос",()=>gestureMove(t)],["⋯","Ещё",()=>actions(t)]].forEach(([icon,label,fn])=>{const b=el("button","gesture-inline-btn");b.type="button";b.append(el("span",null,icon),el("small",null,label));b.addEventListener("click",e=>{e.stopPropagation();reset();if(task(t.id)===t)fn();});bar.appendChild(b);});
+      reveal.appendChild(bar);c.style.transform=`translateX(${dir*w}px)`;
     };
-    const moveDrag = (p) => {
-      ghost.style.transform = `translate(${p.clientX - ghost.offsetWidth / 2}px, ${p.clientY - 34}px) rotate(2deg)`;
-      ghost.style.visibility = "hidden";
-      const under = document.elementFromPoint(p.clientX, p.clientY);
-      ghost.style.visibility = "";
-      const tg = under && under.closest("[data-drop-col], [data-drop-day]");
-      if (tg !== target) { if (target) target.classList.remove("drop-over"); target = tg; if (target) target.classList.add("drop-over"); }
-      const tabs = $("#col-tabs");   // у края полосы колонок — прокручиваем её
-      if (tabs && !tabs.hidden) { const r = tabs.getBoundingClientRect(); if (p.clientY < r.bottom + 30) { if (p.clientX < 40) tabs.scrollLeft -= 12; else if (p.clientX > innerWidth - 40) tabs.scrollLeft += 12; } }
-    };
-    const endDrag = () => {
-      if (ghost) ghost.remove();
-      ghost = null;
-      c.classList.remove("drag-src");
-      document.body.classList.remove("dragging");
-      const tg = target;
-      if (target) target.classList.remove("drop-over");
-      target = null;
-      $("#toast").classList.remove("show");
-      if (!tg) return;
-      if (tg.dataset.dropCol) { if (tg.dataset.dropCol !== t.column) moveTo(t, tg.dataset.dropCol); }
-      else if (tg.dataset.dropDay) change(`«${t.title}»: срок ${fmtDate(tg.dataset.dropDay, true)}`, () => { t.due_date = tg.dataset.dropDay; touch(t); });
-    };
-    c.addEventListener("touchstart", (e) => {
-      if (e.touches.length > 1) return;
-      const p = e.touches[0]; sx = p.clientX; sy = p.clientY; mode = null; longFired = false;
-      timer = setTimeout(() => {
-        if (mode) return;
-        longFired = true;
-        navigator.vibrate && navigator.vibrate(15);
-        if (bulk) { toggleSel(t); mode = "done"; return; }
-        mode = "armed";
-        c.classList.add("lifted");
-      }, 450);
-    }, { passive: true });
-    c.addEventListener("touchmove", (e) => {
-      const p = e.touches[0], dx = p.clientX - sx, dy = p.clientY - sy;
-      if (mode === "armed" && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) { if (!t.archived) startDrag(p); else mode = "scroll"; }
-      if (mode === "drag") { e.preventDefault(); moveDrag(p); return; }
-      if (!mode && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
-        clearTimeout(timer);
-        mode = P().swipeCards !== "off" && !bulk && !t.archived && Math.abs(dx) > Math.abs(dy) * 1.4 ? "swipe" : "scroll";
-        if (mode === "swipe") c.classList.add("swiping");
+    const threshold=()=>Math.min(110,Math.max(64,wrap.clientWidth*.29));
+    const motion=()=>P().animate311!==false&&!REDUCE();
+    const getTouch=e=>Array.from(e.touches).find(p=>p.identifier===touchId);
+    c.addEventListener("click",e=>{if(opened){reset();e.stopImmediatePropagation();e.preventDefault();return;}if(busy||Date.now()<suppressUntil){e.stopImmediatePropagation();e.preventDefault();}},true);
+    c.addEventListener("touchstart",e=>{
+      if(busy||e.touches.length!==1||e.target.closest("button,.who,.due,input,a"))return;
+      if(opened){reset();suppressUntil=Date.now()+650;return;}
+      reset();const p=e.touches[0];touchId=p.identifier;sx=p.clientX;sy=p.clientY;mode="pending";
+      timer=setTimeout(()=>{if(mode!=="pending"||!c.isConnected)return;mode="held";gestureBuzz();c.classList.add("lifted");},460);
+    },{passive:true});
+    c.addEventListener("touchmove",e=>{
+      if(touchId===null)return;
+      if(e.touches.length!==1){reset();return;}
+      const p=getTouch(e);if(!p)return;dx=p.clientX-sx;const dy=p.clientY-sy;
+      if(mode==="pending"&&(Math.abs(dx)>10||Math.abs(dy)>10)){
+        clear();mode=Math.abs(dx)>Math.abs(dy)*1.4&&!bulk&&!t.archived?"swipe":"scroll";
       }
-      if (mode === "swipe") {
-        e.preventDefault();
-        c.style.transform = `translateX(${dx}px)`;
-        c.dataset.sw = dx > 70 ? (isDone(t) ? "" : "done") : dx < -70 ? "menu" : "";
+      if(mode==="held"&&(Math.abs(dx)>12||Math.abs(dy)>12)){if(!t.archived)startDrag(p);else{mode="scroll";c.classList.remove("lifted");}}
+      if(mode==="drag"){if(e.cancelable)e.preventDefault();moveDrag(p);return;}
+      if(mode!=="swipe")return;
+      action=gesturePref(dx>=0?"right":"left");if(action==="done"&&isDone(t))action="off";
+      if(action==="off"){c.style.transform="";wrap.classList.remove("gesture-active");ready=false;return;}
+      if(e.cancelable)e.preventDefault();wrap.classList.add("gesture-active");wrap.classList.toggle("gesture-no-motion",!motion());c.classList.add("swiping");
+      const next=Math.abs(dx)>=threshold();if(next&&!ready)gestureBuzz();ready=next;
+      const distance=Math.min(Math.abs(dx),wrap.clientWidth*.78);c.style.transform=`translateX(${dx<0?-distance:distance}px)`;
+      reveal.className="gesture-reveal "+(dx<0?"from-right ":"")+"gesture-"+action+(ready?" armed":"");
+      reveal.textContent="";const text=el("div","gesture-hint");text.style.width=distance+"px";text.append(el("span","gesture-hint-icon",gestureIcons[action]),el("span",null,action==="actions"?"Действия":gestureLabels[action]),...(ready?[el("small",null,"отпустите")]:[]));reveal.appendChild(text);
+    },{passive:false});
+    c.addEventListener("touchend",e=>{
+      if(touchId===null||!Array.from(e.changedTouches).some(p=>p.identifier===touchId))return;
+      clear();const m=mode,a=action,commit=m==="swipe"&&ready&&a!=="off";
+      if(m==="held"||m==="swipe"||m==="drag"){if(e.cancelable)e.preventDefault();e.stopPropagation();suppressUntil=Date.now()+650;}
+      if(m==="drag"){finishDrag();return;}
+      if(m==="held"){reset();if(bulk&&sel.has(t.id))bulkActions();else actions(t);return;}
+      if(!commit){reset();return;}
+      if(a==="done"){
+        busy=true;c.classList.remove("swiping");c.classList.add("swiped");c.style.transform=`translateX(${dx<0?-110:110}%)`;
+        const board=S.boardId;setTimeout(async()=>{try{if(S.boardId===board&&task(t.id)===t)await complete(t);}finally{busy=false;reset();}},motion()?170:0);return;
       }
-    }, { passive: false });
-    c.addEventListener("touchend", (e) => {
-      clearTimeout(timer);
-      const dx = e.changedTouches[0].clientX - sx;
-      c.classList.remove("lifted");
-      cardGesture = mode === "swipe" || mode === "drag" || mode === "armed" || mode === "done";
-      if (mode === "drag") { e.preventDefault(); endDrag(); }
-      else if (mode === "armed") { e.preventDefault(); actions(t); }
-      else if (mode === "done") e.preventDefault();
-      else if (mode === "swipe") {
-        e.preventDefault();
-        c.classList.remove("swiping");
-        delete c.dataset.sw;
-        if (dx > 70 && !isDone(t)) {
-          c.classList.add("swiped"); c.style.transform = "translateX(110%)";
-          setTimeout(() => complete(t).finally(() => render()), REDUCE() ? 0 : 170);
-        } else { c.style.transform = ""; if (dx < -70) actions(t); }
-      }
-      mode = null;
-    });
-    c.addEventListener("touchcancel", () => {
-      clearTimeout(timer);
-      if (mode === "drag") { target = null; endDrag(); }
-      c.style.transform = ""; c.classList.remove("lifted", "swiping"); mode = null;
-    });
-    c.addEventListener("contextmenu", (e) => { e.preventDefault(); if (!longFired) { if (bulk) toggleSel(t); else actions(t); } });
+      if(a==="actions"&&wrap.clientHeight>=44&&wrap.clientWidth>=240){const dir=dx<0?-1:1;showInline(dir);return;}
+      reset();if(a==="actions")gestureQuick(t);else if(a==="move")gestureMove(t);else if(a==="date")pickDue([t]);else if(a==="archive")archive(t,true);
+    },{passive:false});
+    c.addEventListener("touchcancel",()=>{suppressUntil=Date.now()+350;reset();});
+    c.addEventListener("contextmenu",e=>{e.preventDefault();if(touchId!==null||Date.now()<suppressUntil||busy)return;if(opened)reset();if(bulk&&sel.has(t.id))bulkActions();else actions(t);});
   }
 
   // ---------- Удаление: подтверждение и корзина на 30 дней ----------
@@ -2985,7 +3081,7 @@ const XLSX = (() => {
   function all38(){return IX.boards.flatMap(b=>{const st=b.id===S.boardId?S:readBoard(b.id);return st?st.tasks.filter(t=>!t.archived).map(t=>({b,st,t})):[];});}
   function mailSettings38(){const k="kanban-mobile-mail38",m=read38(k,{subject:"Статус поручений",intro:"Добрый день! Прошу актуализировать статус задач.",end:"Спасибо!",format:"table"});for(const [f,l] of [["subject","Тема"],["intro","Вступление"],["end","Завершение"]]){const v=window.prompt(l,m[f]);if(v===null)return;m[f]=v;}sheet("Формат письма",[["table","Таблица"],["list","Короткий список"]].map(([v,label])=>({label,fn:()=>{m.format=v;localStorage.setItem(k,JSON.stringify(m));}})));}
   function digest38(name){const email=email38(name);if(!email)return;const m=read38("kanban-mobile-mail38",{subject:"Статус поручений",intro:"Добрый день! Прошу актуализировать статус задач.",end:"Спасибо!",format:"table"});const rows=all38().filter(({st,t})=>same(t.assignee,name)&&!st.columns.find(c=>c.id===t.column)?.strike);const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));const vals=rows.map(({st,t})=>[t.title,st.title,t.due_date||"—",st.columns.find(c=>c.id===t.column)?.title||""]);const body=m.format==="list"?m.intro+"\n\n"+vals.map(v=>v.join(" — ")).join("\n")+"\n\n"+m.end:`<p>${esc(m.intro)}</p><table border="1" cellpadding="5"><tr><th>Задача</th><th>Доска</th><th>Срок</th><th>Статус</th></tr>${vals.map(v=>"<tr>"+v.map(x=>"<td>"+esc(x)+"</td>").join("")+"</tr>").join("")}</table><p>${esc(m.end)}</p>`;const enc=x=>btoa(unescape(encodeURIComponent(x)));const eml="To: "+email+"\r\nSubject: =?UTF-8?B?"+enc(m.subject)+"?=\r\nMIME-Version: 1.0\r\nX-Unsent: 1\r\nContent-Type: text/"+(m.format==="list"?"plain":"html")+"; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n"+(enc(body).match(/.{1,76}/g)||[]).join("\r\n");deliver(new Blob([eml],{type:"message/rfc822"}),"tasks.eml").catch(e=>toast(e.message,true));}
-  function openAll38(focus,table){const scr=el("div","screen"),head=el("div","screen-head"),back=el("button","icon-btn","✕"),body=el("div","screen-body");head.append(back,el("h2",null,focus?"Фокус · все доски":table?"Таблица задач":"Все доски"));back.onclick=()=>closeTop();const q=el("input","inp");q.placeholder="Поиск задач";const filter=el("select");[["all","Все"],["mine","Мои задачи"],["delegated","Мои поручения"],["today","Сегодня"],["late","Просрочено"]].forEach(([v,l])=>filter.append(new Option(l,v)));if(focus)filter.value="mine";const list=el("div");body.append(q,filter,list);const draw=()=>{list.innerHTML="";const today=isoDate(today0());const rows=all38().filter(({st,t})=>{const done=st.columns.find(c=>c.id===t.column)?.strike;if(focus&&done)return false;if(!norm([t.title,t.description,t.assignee,st.title].join(" ")).includes(norm(q.value)))return false;return filter.value==="all"||filter.value==="mine"&&(!S.user||same(t.assignee,S.user))||filter.value==="delegated"&&S.user&&same(t.assigner,S.user)&&!same(t.assignee,S.user)||filter.value==="today"&&!done&&t.due_date===today||filter.value==="late"&&!done&&t.due_date&&t.due_date<today;}).sort((a,b)=>PRIO.indexOf(a.t.priority)-PRIO.indexOf(b.t.priority));const open=({b,t},action)=>{closeTop();if(!switchBoard(b.id,true))return;const current=task(t.id);if(current)action(current);};if(table){const grid=el("table","mobile38-grid"),hr=el("tr");["Задача","Доска","Приоритет","Статус","Ответственный","Срок","Описание"].forEach(x=>hr.append(el("th",null,x)));grid.append(hr);rows.forEach(x=>{const {t,st}=x,tr=el("tr");const cell=(value,action)=>{const td=el("td",null,value||"—");if(action)td.onclick=()=>open(x,action);tr.append(td);};cell(t.title,openEditor);cell(st.title);cell(PRIO_LABEL[t.priority],v=>pickPriority([v]));cell(st.columns.find(c=>c.id===t.column)?.title,v=>actions(v));cell(t.assignee,v=>pickAssignee([v]));cell(t.due_date,v=>pickDue([v]));cell(t.description,openEditor);grid.append(tr);});const wrap=el("div","mobile38-scroll");wrap.append(grid);list.append(wrap);}else rows.forEach(x=>{const {t,st}=x,r=el("div","panel"),title=el("b",null,t.title),sub=el("p","info",[st.title,PRIO_LABEL[t.priority],t.assignee,t.due_date].filter(Boolean).join(" · ")),bar=el("div","mobile38-actions"),edit=el("button","contact38","✎"),done=el("button","contact38","✓");edit.onclick=()=>open(x,openEditor);done.onclick=()=>open(x,complete);bar.append(edit,done,contactButton(()=>t.assignee,"mail",t),contactButton(()=>t.assignee,"teams",t));r.append(title,sub,bar);list.append(r);});};q.oninput=filter.onchange=draw;scr.append(head,body);pushLayer(scr);draw();}
+  function openAll38(focus,table){const scr=el("div","screen"),head=el("div","screen-head"),back=el("button","icon-btn","✕"),body=el("div","screen-body");head.append(back,el("h2",null,focus?"Фокус · все доски":table?"Таблица задач":"Все доски"));back.onclick=()=>closeTop();const q=el("input","inp");q.placeholder="Поиск задач";const filter=el("select");[["all","Все"],["mine","Мои задачи"],["delegated","Мои поручения"],["today","Сегодня"],["late","Просрочено"]].forEach(([v,l])=>filter.append(new Option(l,v)));if(focus)filter.value="mine";const list=el("div");body.append(q,filter,list);const draw=()=>{list.innerHTML="";const today=isoDate(today0());const rows=all38().filter(({st,t})=>{const done=st.columns.find(c=>c.id===t.column)?.strike;if(focus&&done)return false;if(!norm([t.title,t.description,t.assignee,st.title].join(" ")).includes(norm(q.value)))return false;return filter.value==="all"||filter.value==="mine"&&(!S.user||same(t.assignee,S.user))||filter.value==="delegated"&&S.user&&samePerson(t.assigner,S.user)||filter.value==="today"&&!done&&t.due_date===today||filter.value==="late"&&!done&&t.due_date&&t.due_date<today;}).sort((a,b)=>PRIO.indexOf(a.t.priority)-PRIO.indexOf(b.t.priority));const open=({b,t},action)=>{closeTop();if(!switchBoard(b.id,true))return;const current=task(t.id);if(current)action(current);};if(table){const grid=el("table","mobile38-grid"),hr=el("tr");["Задача","Доска","Приоритет","Статус","Ответственный","Срок","Описание"].forEach(x=>hr.append(el("th",null,x)));grid.append(hr);rows.forEach(x=>{const {t,st}=x,tr=el("tr");const cell=(value,action)=>{const td=el("td",null,value||"—");if(action)td.onclick=()=>open(x,action);tr.append(td);};cell(t.title,openEditor);cell(st.title);cell(PRIO_LABEL[t.priority],v=>pickPriority([v]));cell(st.columns.find(c=>c.id===t.column)?.title,v=>actions(v));cell(t.assignee,v=>pickAssignee([v]));cell(t.due_date,v=>pickDue([v]));cell(t.description,openEditor);grid.append(tr);});const wrap=el("div","mobile38-scroll");wrap.append(grid);list.append(wrap);}else rows.forEach(x=>{const {t,st}=x,r=el("div","panel"),title=el("b",null,t.title),sub=el("p","info",[st.title,PRIO_LABEL[t.priority],t.assignee,t.due_date].filter(Boolean).join(" · ")),bar=el("div","mobile38-actions"),edit=el("button","contact38","✎"),done=el("button","contact38","✓");edit.onclick=()=>open(x,openEditor);done.onclick=()=>open(x,complete);bar.append(edit,done,contactButton(()=>t.assignee,"mail",t),contactButton(()=>t.assignee,"teams",t));r.append(title,sub,bar);list.append(r);});};q.oninput=filter.onchange=draw;scr.append(head,body);pushLayer(scr);draw();}
 
   function openFocus() {
     if(P().focus38) return openAll38(true);
@@ -3018,7 +3114,7 @@ const XLSX = (() => {
         list.sort((a, b) => PRIO.indexOf(a.priority) - PRIO.indexOf(b.priority)).forEach((t) => {
           const r = el("div", "focus-row prio-" + t.priority);
           const ck = el("button", "focus-check", "✓"); ck.setAttribute("aria-label", "Выполнено: " + t.title);
-          ck.addEventListener("click", () => { r.classList.add("completing"); setTimeout(() => complete(t).finally(draw), REDUCE() ? 0 : 330); });
+          ck.addEventListener("click", () => { r.classList.add("completing"); setTimeout(() => complete(t).finally(draw), (REDUCE() || P().animate311===false) ? 0 : 330); });
           const info = el("div", "focus-info");
           const tt = el("div", "focus-title", t.title);
           info.append(tt, el("div", "focus-sub", [(col(t.column) || {}).title, t.due_date ? dueLabel(t) : ""].filter(Boolean).join(" · ")));
@@ -3069,7 +3165,7 @@ const XLSX = (() => {
     const name = await prompt("Название фильтра", F.tag ? "Проект " + F.tag : F.mine ? "Мои" : "Мой фильтр", "Например, «Мои срочные»");
     if (!name) return;
     change(`Фильтр «${name}» сохранён`, () => {
-      P().savedFilters = savedFilters().filter((x) => !same(x.name, name)).concat({ name, f: { q: F.q, mine: F.mine, overdue: F.overdue, tag: F.tag, assignee: F.assignee } });
+      P().savedFilters = savedFilters().filter((x) => !same(x.name, name)).concat({ name, f: { q: F.q, mine: F.mine, delegated: F.delegated, overdue: F.overdue, tag: F.tag, assignee: F.assignee } });
     }, { noUndo: true });
   }
 
@@ -3550,9 +3646,10 @@ const XLSX = (() => {
   (function swipe() {
     const c = $("#content");
     let x0 = null, y0 = null;
-    c.addEventListener("touchstart", (e) => { if (view !== "board" || stack.length) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    c.addEventListener("touchstart", (e) => { x0 = null; if (view !== "board" || stack.length || e.touches.length !== 1 || e.target.closest(".gesture-card,button,input,select,a")) return; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    c.addEventListener("touchcancel",()=>{x0=null;},{passive:true});
     c.addEventListener("touchend", (e) => {
-      if (cardGesture) { cardGesture = false; x0 = null; return; }   // жест уже обработала карточка
+      if (e.target.closest(".gesture-card")) { x0 = null; return; }
       if (x0 === null) return;
       const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
       x0 = null;
@@ -3608,13 +3705,13 @@ const XLSX = (() => {
     { icon: "👤", label: "Только мои", check: F.mine, fn: () => { if (!S.user) askName(); else { F.mine = !F.mine; render(); } } },
     { icon: "⏱", label: "Только просроченные", check: F.overdue, fn: () => { F.overdue = !F.overdue; render(); } },
     { sep: true },
-    ...savedFilters().map((x) => ({ icon: "★", label: x.name, fn: () => { Object.assign(F, x.f); $("#search").value = F.q || ""; $("#search-row").hidden = !F.q; render(); toast("Фильтр «" + x.name + "»"); } })),
+    ...savedFilters().map((x) => ({ icon: "★", label: x.name, fn: () => { Object.assign(F, {delegated:false}, x.f); $("#search").value = F.q || ""; $("#search-row").hidden = !F.q; render(); toast("Фильтр «" + x.name + "»"); } })),
     { icon: "☆", label: "Сохранить текущий фильтр…", fn: saveCurrentFilter },
     ...(savedFilters().length ? [{ icon: "✕", label: "Удалить сохранённый…", fn: () => sheet("Удалить фильтр", savedFilters().map((x) => ({ icon: "★", label: x.name, danger: true, fn: () => change(null, () => { P().savedFilters = savedFilters().filter((y) => y !== x); }) }))) }] : []),
     { sep: true },
     { icon: "☑", label: "Выбрать несколько задач", fn: () => enterBulk() },
     { sep: true },
-    { icon: "✕", label: "Сбросить фильтры", fn: () => { Object.assign(F, { q: "", mine: false, overdue: false, tag: "", assignee: "" }); $("#search").value = ""; $("#search-row").hidden = true; render(); } },
+    { icon: "✕", label: "Сбросить фильтры", fn: () => { Object.assign(F, { q: "", mine: false, delegated: false, overdue: false, tag: "", assignee: "" }); $("#search").value = ""; $("#search-row").hidden = true; render(); } },
   ]));
   $("#toast-btn").addEventListener("click", () => { $("#toast").classList.remove("show"); undo(); });
   $("#file").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) importFile(f); });
@@ -3633,6 +3730,7 @@ const XLSX = (() => {
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   render();
   if (!S.welcomed) welcome(); else setTimeout(morningSummary, 1200);
+
 })();
 
 </script>
