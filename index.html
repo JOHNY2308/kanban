@@ -801,7 +801,7 @@ const XLSX = (() => {
   "use strict";
 
   const KEY = "kanban-mobile-v1";
-  const APP_VERSION = "3.11.1 mobile preview";
+  const APP_VERSION = "3.11.2 mobile preview";
   const DONE_TITLE = "Выполнено";
   const PRIO = ["critical", "high", "medium", "low"];
   const PRIO_LABEL = { low: "Низкий", medium: "Средний", high: "Высокий", critical: "Критичный" };
@@ -1153,7 +1153,7 @@ const XLSX = (() => {
   function colTasks(cid) { return active().filter((t) => t.column === cid).sort((a, b) => (a.order || 0) - (b.order || 0)); }
   function people() {
     const m = new Map();
-    S.people.concat(S.tasks.map((t) => t.assignee || ""), S.user ? [S.user] : []).forEach((p) => { const n = (p || "").trim(); if (n && !m.has(norm(n))) m.set(norm(n), n); });
+    S.people.concat(S.tasks.flatMap(t => [t.assignee || "",t.assigner || ""]), Object.entries(read38(CONTACT_KEY,{})).filter(([,v])=>validContactEmail(v)).map(([k])=>read38(CONTACT_NAMES_KEY,{})[k]||k), S.user ? [S.user] : []).forEach((p) => { const n = (p || "").trim(); if (n && !m.has(norm(n))) m.set(norm(n), n); });
     return [...m.values()].sort((a, b) => a.localeCompare(b, "ru"));
   }
   function allTags() {
@@ -1721,6 +1721,10 @@ const XLSX = (() => {
     const imBtn = el("button", "big-btn ghost", "Импорт: Excel или JSON");
     imBtn.addEventListener("click", () => $("#file").click());
     im.appendChild(imBtn);
+    const ci=el("input");ci.type="file";ci.accept=".json,application/json";ci.hidden=true;
+    const cb=el("button","big-btn ghost","Импорт только контактов (kanban.json)");cb.onclick=()=>ci.click();
+    ci.onchange=async()=>{const f=ci.files[0];ci.value="";if(!f)return;try{const obj=JSON.parse(new TextDecoder("utf-8").decode(await f.arrayBuffer()).replace(/^\uFEFF/,""));const rows=collectContactRows(obj);if(!rows.length){toast("В файле нет контактов с email. Выберите основной файл data/kanban.json на ПК.",true);return;}if(window.confirm(`Найдено ${rows.length} контактов. Загрузить только справочник, не меняя задачи?`)){importContactsNotice(rows);render();}}catch(e){toast("Не удалось прочитать контакты: "+e.message,true);}};
+    im.append(cb,ci,el("p","info",`В общем справочнике: ${Object.values(read38(CONTACT_KEY,{})).filter(validContactEmail).length} адресов. Для переноса используйте основной data/kanban.json, а не файл другой доски.`));
     if (S.lastImport) im.appendChild(el("p", "info", "Последний импорт: " + new Date(S.lastImport).toLocaleString("ru-RU")));
     container.appendChild(im);
 
@@ -3086,6 +3090,11 @@ const XLSX = (() => {
     }
     return rows;
   }
+  function collectContactRows(o){
+    const rows=[], seen=new Set();
+    for(const obj of [o,o?.state,o?.board])for(const r of contactRows(obj)){const k=norm(r.name)+"|"+r.email.toLowerCase();if(!seen.has(k)){seen.add(k);rows.push(r);}}
+    return rows;
+  }
   function lookupContact(name,all){
     const n=norm(name); if(Object.prototype.hasOwnProperty.call(all,n)&&validContactEmail(all[n]))return all[n];
     const matches=[...new Set(Object.entries(all).filter(([k,v])=>samePerson(k,name)&&validContactEmail(v)).map(([,v])=>v))];
@@ -3308,7 +3317,7 @@ const XLSX = (() => {
     if (o && o.state && Array.isArray(o.state.tasks)) o = o.state;
     if (o && o.board && Array.isArray(o.board.tasks)) o = o.board;
     const tasks = Array.isArray(o) ? o : (o && Array.isArray(o.tasks) ? o.tasks : null);
-    const contacts=contactRows(o).concat(o!==outer?contactRows(outer):[]);
+    const contacts=collectContactRows(outer);
     if (!tasks && contacts.length) return {contactsOnly:true,contacts};
     if (!tasks) throw new Error("В JSON нет списка задач (tasks)");
     const cols = (!Array.isArray(o) && Array.isArray(o.columns) ? o.columns : []).filter((c) => c && String(c.title || "").trim())
@@ -3635,7 +3644,7 @@ const XLSX = (() => {
           (data.templates.length ? ` Шаблонов в файле: ${data.templates.length}` + (tplNew ? `, новых ${tplNew}.` : ".") : "")));
       }
 
-      if(data.contacts?.length) body.appendChild(el("p","info",`Контактов с email: ${data.contacts.length}. При конфликте сохраняется прежний адрес.`));
+      if(data.kind==="json") body.appendChild(el("p","info",data.contacts?.length?`Контактов с email: ${data.contacts.length}. При конфликте сохраняется прежний адрес.`:"В этом JSON нет email. Загрузите основной data/kanban.json через «Импорт только контактов»."));
       let go;
       if (!st) {
         body.appendChild(el("p", "info", "Будет создана отдельная доска: колонки и задачи — как в файле. Остальные доски не меняются."));
